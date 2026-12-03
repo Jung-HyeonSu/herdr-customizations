@@ -5,7 +5,7 @@
 // run-configs.json: [ { "name", "cwd", "command", "debug"?: "command", "log"?: "file" } ]
 // A run is a herdr-core terminal labelled herdr.kind=run, herdr.name=<name>, herdr.space=<space>, herdr.mode=run|debug.
 import { View, div } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, spaces, theme } from "herdr";
 
 const LOG_LINES = 400;
@@ -24,6 +24,8 @@ export default class RunPanel extends View {
     this.log = "";
     this.error = null;
     this.signature = "";   // what was last drawn, so an unchanged refresh doesn't redraw
+    this.form = null;      // the "+ Add" form while it is open: input states for name, folder, command, debug
+    this.formError = null;
     cx.spawn(async (cx) => { await this.refreshAll(); cx.notify(); });
     cx.timer.every(3000, async (cx) => { await this.refreshAll(); this.redrawIfChanged(cx); });
     cx.timer.every(1500, async (cx) => { await this.refreshLog(); this.redrawIfChanged(cx); });
@@ -113,6 +115,59 @@ export default class RunPanel extends View {
     cx.notify();
   }
 
+  // "+ Add": a form for a new configuration, saved to run-configs.json (IntelliJ's Add configuration).
+  openForm(cx) {
+    this.form = {
+      name: InputState.new({ value: "", placeholder: "e.g. frontend-dev" }),
+      cwd: InputState.new({ value: "", placeholder: "e.g. ~/projects/my-frontend" }),
+      command: InputState.new({ value: "", placeholder: "e.g. pnpm run dev" }),
+      debug: InputState.new({ value: "", placeholder: "optional, e.g. NODE_OPTIONS=--inspect pnpm run dev" }),
+    };
+    this.formError = null;
+    cx.notify();
+  }
+
+  closeForm(cx) { this.form = null; this.formError = null; cx.notify(); }
+
+  async saveForm(cx) {
+    const f = this.form;
+    if (!f) return;
+    const v = (k) => f[k].value().trim();
+    const name = v("name"), cwd = v("cwd"), command = v("command"), debug = v("debug");
+    if (this.configError) { this.formError = "run-configs.json is not valid JSON; fix it first."; return cx.notify(); }
+    if (!name || !cwd || !command) { this.formError = "Name, folder and command are needed."; return cx.notify(); }
+    if (this.configs.some((c) => c.name === name)) { this.formError = `A configuration named "${name}" already exists.`; return cx.notify(); }
+    const next = [...this.configs, { name, cwd, command, ...(debug ? { debug } : {}) }];
+    const r = await sh(`mkdir -p "$HOME/.config/herdr-app" && printf '%s\\n' "$1" > "${CONFIG_FILE}"`, [JSON.stringify(next, null, 2)]);
+    if (!r || r.code !== 0) { this.formError = "Could not write run-configs.json."; return cx.notify(); }
+    this.configs = next;
+    this.form = null;
+    this.formError = null;
+    cx.notify();
+  }
+
+  renderForm(t) {
+    const f = this.form;
+    const field = (label, key) => v_flex().gap(3).children([
+      div().text_size(10.5).text_color(t.dim).child(label),
+      Input.new(f[key]).h(24).px(6).rounded(5).border_1().border_color(t.border).bg(t.background).text_size(12),
+    ]);
+    return v_flex().px(10).py(8).gap(6).border_b_1().border_color(t.border).children([
+      div().font_semibold().child("New configuration"),
+      field("Name", "name"),
+      field("Folder", "cwd"),
+      field("Command", "command"),
+      field("Debug command (optional)", "debug"),
+      this.formError ? div().text_size(11).text_color(t.blocked).child(this.formError) : null,
+      h_flex().gap(6).children([
+        div().id("run-form-save").px(8).py(3).rounded(4).text_color(t.accent).hover((s) => s.bg(t.hover))
+          .on_click((_e, cx) => this.saveForm(cx)).child("Save"),
+        div().id("run-form-cancel").px(8).py(3).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover))
+          .on_click((_e, cx) => this.closeForm(cx)).child("Cancel"),
+      ]),
+    ].filter(Boolean));
+  }
+
   render(cx) {
     const t = theme();
     const selected = this.runs.find((r) => r.address === this.selected);
@@ -121,7 +176,10 @@ export default class RunPanel extends View {
     return v_flex().size_full().bg(t.background).text_color(t.foreground).text_size(12.5).children([
       h_flex().h(30).px(10).gap(8).items_center().border_b_1().border_color(t.border).children([
         div().flex_1().text_color(t.dim).child(this.spaceName() ?? "No space"),
+        div().id("run-add").px(6).py(2).rounded(4).text_color(t.accent).hover((s) => s.bg(t.hover))
+          .on_click((_e, cx) => (this.form ? this.closeForm(cx) : this.openForm(cx))).child("+ Add"),
       ]),
+      this.form ? this.renderForm(t) : null,
       this.error || this.configError ? div().px(10).py(6).text_color(t.blocked).child(this.error ?? this.configError) : null,
       // Each configuration, with its run's state and its buttons.
       v_flex().flex_none().children(this.configs.map((c, i) => {
@@ -155,7 +213,7 @@ export default class RunPanel extends View {
         ].filter(Boolean));
       })),
       !this.configs.length && !this.configError
-        ? div().px(10).py(6).text_color(t.dim).child("No run configurations. Add them to ~/.config/herdr-app/run-configs.json")
+        ? div().px(10).py(6).text_color(t.dim).child("No run configurations. Click + Add, or edit ~/.config/herdr-app/run-configs.json")
         : null,
       // Runs that match no configuration (started by an AI or by hand).
       others.length ? div().px(10).pt(8).pb(2).text_size(11).text_color(t.dim).child("Other runs") : null,
