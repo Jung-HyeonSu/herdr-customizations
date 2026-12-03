@@ -337,12 +337,6 @@
     "cmd-shift-w": "overlay.close",
     "ctrl-alt-x": "overlay.close"
   },
-  "mod:t3u-actions": {
-    "cmd-w": "overlay.close",
-    "ctrl-alt-shift-x": "overlay.close",
-    "cmd-shift-w": "overlay.close",
-    "ctrl-alt-x": "overlay.close"
-  },
   "mod:t3u-inbox": {
     "cmd-w": "overlay.close",
     "ctrl-alt-shift-x": "overlay.close",
