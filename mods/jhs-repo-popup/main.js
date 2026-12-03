@@ -8,7 +8,7 @@ const TOOLS = {
   lazygit: { label: "Git", icon: "mods/changes/changes.svg", close: ["q"] },
   review: { label: "Review", icon: "mods/workspace-chrome/git-compare.svg", close: ["esc", ":qa"] },
 };
-const LABEL = "tokyo-repo-popup=1";
+const LABEL = "jhs-repo-popup=1";
 const AVATAR = { ansi6: "#4fd6be", ansi3: "#ff966c", ansi4: "#82aaff", ansi5: "#c099ff", ansi2: "#c3e88d", ansi1: "#ff757f" };
 
 function keycap(t, text) {
@@ -56,7 +56,7 @@ async function lazygitArgv(on) {
   if (on) return ["lazygit"];
   const dir = (await exec("lazygit", ["--print-config-dir"]).catch(() => null))?.stdout.trim();
   const own = dir && (await exec("test", ["-f", `${dir}/config.yml`]).catch(() => null))?.code === 0 ? `${dir}/config.yml` : null;
-  const files = [own, `${appHome()}/mods/tokyo-repo-popup/tokyonight_moon.yml`].filter(Boolean);
+  const files = [own, `${appHome()}/mods/jhs-repo-popup/tokyonight_moon.yml`].filter(Boolean);
   return ["lazygit", "--use-config-file", files.join(",")];
 }
 
@@ -85,7 +85,7 @@ let review;
 async function reviewCommand() {
   if (review !== undefined) return review;
   let custom = null;
-  try { custom = JSON.parse((await readTextFile(`${appHome()}/mods/tokyo-repo-popup/mod.json`)) ?? "{}").settings?.review_command || null; } catch {}
+  try { custom = JSON.parse((await readTextFile(`${appHome()}/mods/jhs-repo-popup/mod.json`)) ?? "{}").settings?.review_command || null; } catch {}
   if (custom) return (review = { argv: ["sh", "-c", custom], close: [] });
   for (const path of [`${appHome()}/tools/review/review.sh`, `${home()}/.config/tmux/scripts/review.sh`]) {
     if ((await exec("test", ["-x", path]).catch(() => null))?.code === 0) return (review = { argv: [path], close: TOOLS.review.close });
@@ -95,7 +95,7 @@ async function reviewCommand() {
 
 async function launch(tool, root, on) {
   if (tool === "review" && !(await reviewCommand())) {
-    return notify({ title: "Review isn't set up", body: "Run extras/review/install.sh, or set review_command in mods/tokyo-repo-popup/mod.json", level: "info" });
+    return notify({ title: "Review isn't set up", body: "Run extras/review/install.sh, or set review_command in mods/jhs-repo-popup/mod.json", level: "info" });
   }
   if (tool === "review" && on) return notify({ title: "Review runs on this computer only", body: "The review setup lives on this computer", level: "info" });
   if (await stillRunning()) return;
@@ -118,8 +118,8 @@ async function show(tool, root, on, address) {
     kind: "dialog", modal: true, width: 0.88, height: 0.88, frame: "none",
     layout: { id: `repo-${tool}`, type: "column", background: "popover", radius: 12, shadow: "lg",
       border: { width: 1, color: "border" }, children: [
-      { id: "tokyo-repo-popup-title", type: "block", size: { px: 30 }, content: { mod: "tokyo-repo-popup", props: { role: "title", tool, address, close: tool === "review" ? review.close : TOOLS[tool].close, text: [TOOLS[tool].label, on, name, branch].filter(Boolean).join(" · ") } } },
-      { id: "tokyo-repo-popup-term", type: "block", content: { terminal: address } },
+      { id: "jhs-repo-popup-title", type: "block", size: { px: 30 }, content: { mod: "jhs-repo-popup", props: { role: "title", tool, address, close: tool === "review" ? review.close : TOOLS[tool].close, text: [TOOLS[tool].label, on, name, branch].filter(Boolean).join(" · ") } } },
+      { id: "jhs-repo-popup-term", type: "block", content: { terminal: address } },
     ] },
   });
 }
@@ -139,7 +139,7 @@ async function open(tool) {
       }
     }
     if (!repos.length) return notify({ title: "No git repository here or in any space", level: "info" });
-    openOverlay({ mod: "tokyo-repo-popup", kind: "dialog", frame: "none", width: 460, height: Math.min(96 + repos.length * 34, 480), props: { role: "pick", tool, repos } });
+    openOverlay({ mod: "jhs-repo-popup", kind: "dialog", frame: "none", width: 460, height: Math.min(96 + repos.length * 34, 480), props: { role: "pick", tool, repos } });
   } catch (e) {
     notify({ title: `${TOOLS[tool].label} didn't start`, body: e?.message ?? String(e), level: "error" });
   }
@@ -237,7 +237,7 @@ export default class RepoPopup extends View {
     }
     if (this.role === "pick") return this.renderPick(t, p);
     this.syncPanels();
-    const button = (tool) => h_flex().id(`tokyo-repo-popup-${tool}`).h(26).px(8).gap(5).flex_none().items_center().rounded(6)
+    const button = (tool) => h_flex().id(`jhs-repo-popup-${tool}`).h(26).px(8).gap(5).flex_none().items_center().rounded(6)
       .text_size(12).text_color(t.muted).hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => cx.spawn(async () => { await open(tool); }))
       .child(svg(TOOLS[tool].icon).size(14)).child(TOOLS[tool].label);

@@ -27,10 +27,10 @@ The Changes, Run and Databases screenshots use made-up data: a demo repo, demo r
 
 | Path | What it is |
 |---|---|
-| `layouts/tokyo-glass-panels.json` | The layout I use: Tokyo Night Glass sidebar and tab bar, with the Changes, Git, Run, Files and Databases panel on the right and the Agent Usage panel in the sidebar. |
+| `layouts/jhs-panels.json` | The layout I use: Tokyo Night Glass sidebar and tab bar, with the Changes, Git, Run, Files and Databases panel on the right and the Agent Usage panel in the sidebar. |
 | `layouts/tokyo-glass.*` | Upstream Tokyo Night Glass layout (from herdr-tokyo-flow), unmodified. |
-| `mods/tokyo-*` | Tokyo Night Glass sidebar, queue, next-step, picker and the repo popup (Git via lazygit). `tokyo-git` is the Git panel page. |
-| `mods/tabs-quiet` | Copy of Herdr's built-in tab bar mod, with the new-tab `+` moved and removed from the left. |
+| `mods/tokyo-*` | Tokyo Night Glass sidebar, queue, next-step, picker and the repo popup (Git via lazygit). `jhs-git` is the Git panel page. |
+| `mods/jhs-tabs` | Copy of Herdr's built-in tab bar mod, with the new-tab `+` moved and removed from the left. |
 | `mods/t3u-chrome-db`, `t3u-files`, `t3u-chrome`, `t3u-picker`, `t3-picker` | Panel head (page tabs, `+` menu), the Files page, the chrome and pickers. Modified copies of the herdr-t3 mods. |
 | `mods/agent-usage` | Agent Usage panel (Claude and Codex plan usage bars). |
 | `mods/git-diff`, `file-editor`, `commit-panel`, `side-nav` | Changes page: diff, file editor, commit box and side navigation. |
@@ -71,4 +71,4 @@ are created only when they are missing. A second run never overwrites them.
 ## Notes
 
 - Layouts and mods are plain JSON and JavaScript. Read them before you install.
-- The `t3u` mods rely on the `t3` mods they were copied from. Keep both if you use the `tokyo-glass-panels` layout.
+- The `t3u` mods rely on the `t3` mods they were copied from. Keep both if you use the `jhs-panels` layout.

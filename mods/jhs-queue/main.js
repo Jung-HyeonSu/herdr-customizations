@@ -64,7 +64,7 @@ function peek(a) {
     kind: "dialog", modal: true, width: 0.88, height: 0.88, frame: "none",
     layout: { id: `peek-${a.address}`, type: "column", background: "popover", radius: 12, shadow: "lg",
       border: { width: 1, color: "border" }, children: [
-      { id: "tokyo-peek-title", type: "block", size: { px: 30 }, content: { mod: "tokyo-queue", props: { view: "peek", address: a.address } } },
+      { id: "tokyo-peek-title", type: "block", size: { px: 30 }, content: { mod: "jhs-queue", props: { view: "peek", address: a.address } } },
       { id: "tokyo-peek-term", type: "block", content: { terminal: a.address } },
     ] },
   });
@@ -265,7 +265,7 @@ export default class AgentQueue extends View {
       .when(Boolean(space?.branch), (e) => e.child(label("branch", space.branch)))
       .when(focus, (e) => e.child(h_flex().id("focus-mode").h(20).px(8).gap(5).items_center().rounded(6).bg(t.accent).text_color("#1b1d2b").font_semibold().cursor_pointer()
         .tooltip("Only pinned spaces notify · ⌘⇧F or click to turn off").on_click(() => setShared("tokyo.focus", false))
-        .child(svg("mods/tokyo-queue/bell-off.svg").size(12)).child("Focus")))
+        .child(svg("mods/jhs-queue/bell-off.svg").size(12)).child("Focus")))
       .child(h_flex().id("agent-counts").gap(12).items_center().cursor_pointer().on_click(() => this.openNext())
         .children(counts.length ? counts : [div().text_color(t.dim).child("No agents")]));
   }

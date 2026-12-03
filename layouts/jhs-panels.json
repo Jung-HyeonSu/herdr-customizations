@@ -25,7 +25,7 @@
           "id": "lists",
           "type": "block",
           "content": {
-            "mod": "tokyo-sidebar"
+            "mod": "jhs-sidebar"
           },
           "size": {
             "weight": 1
@@ -35,7 +35,7 @@
           "id": "pets",
           "type": "block",
           "content": {
-            "mod": "tokyo-queue",
+            "mod": "jhs-queue",
             "props": {
               "view": "pets"
             }
@@ -98,7 +98,7 @@
                   "id": "tabs",
                   "type": "block",
                   "content": {
-                    "mod": "tabs-quiet"
+                    "mod": "jhs-tabs"
                   },
                   "size": {
                     "weight": 1
@@ -106,10 +106,10 @@
                   "window_drag": true
                 },
                 {
-                  "id": "tokyo-repo-popup-buttons",
+                  "id": "jhs-repo-popup-buttons",
                   "type": "block",
                   "content": {
-                    "mod": "tokyo-repo-popup",
+                    "mod": "jhs-repo-popup",
                     "props": {
                       "role": "buttons"
                     }
@@ -268,7 +268,7 @@
                           "id": "git",
                           "type": "block",
                           "content": {
-                            "mod": "tokyo-git"
+                            "mod": "jhs-git"
                           }
                         },
                         {
@@ -308,7 +308,7 @@
                   "id": "status-queue",
                   "type": "block",
                   "content": {
-                    "mod": "tokyo-queue"
+                    "mod": "jhs-queue"
                   },
                   "size": {
                     "weight": 1
@@ -318,7 +318,7 @@
                   "id": "status-step",
                   "type": "block",
                   "content": {
-                    "mod": "tokyo-next-step"
+                    "mod": "jhs-next-step"
                   },
                   "size": {
                     "px": 440
@@ -403,5 +403,6 @@
     16
   ],
   "preview": "layouts/tokyo-glass.svg",
-  "toast": "tokyo-toast"
+  "toast": "tokyo-toast",
+  "name": "jhs-panels"
 }

@@ -132,7 +132,7 @@ export default class NextStep extends View {
       step = nextStep({ agent, pr: facts.pr, main: facts.main, gone: facts.gone === true });
       ticket = branch.match(TICKET)?.[0] ?? space.name;
     }
-    // Tinted with tokyo-queue's half of the status bar while focus mode is on.
+    // Tinted with jhs-queue's half of the status bar while focus mode is on.
     const focus = shared("tokyo.focus") === true;
     return h_flex().size_full().px(14).gap(6).items_center().justify_end().bg(focus ? t.accent + "1f" : "#00000000").border_t(1).border_color(focus ? t.accent + "80" : t.border).text_size(12)
       .when(Boolean(step), (e) => e

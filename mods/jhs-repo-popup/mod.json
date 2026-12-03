@@ -3,12 +3,12 @@
   "palette": [
     {
       "title": "lazygit",
-      "command": "tokyo-repo-popup.lazygit",
+      "command": "jhs-repo-popup.lazygit",
       "words": "git"
     },
     {
       "title": "Review branch",
-      "command": "tokyo-repo-popup.review",
+      "command": "jhs-repo-popup.review",
       "words": "diff diffview nvim"
     }
   ],

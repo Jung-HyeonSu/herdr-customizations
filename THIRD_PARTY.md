@@ -18,7 +18,7 @@ Each upstream license applies to the files derived from it. Check the upstream r
 | Files here | Upstream | License |
 |---|---|---|
 | `layouts/tokyo-glass.*`, `mods/tokyo-*` | [AndyWang505/herdr-tokyo-flow](https://github.com/AndyWang505/herdr-tokyo-flow) | Apache-2.0 |
-| `mods/tabs-quiet` | Copy of Herdr's built-in `tabs` mod, with the new-tab button moved | Herdr's own license |
-| `layouts/tokyo-glass-panels.json` | Built from `tokyo-glass` and `herdr-t3u-db` | as above |
+| `mods/jhs-tabs` | Copy of Herdr's built-in `tabs` mod, with the new-tab button moved | Herdr's own license |
+| `layouts/jhs-panels.json` | Built from `tokyo-glass` and `herdr-t3u-db` | as above |
 
 `mods/t3u-chrome-db` has changes to hide the panel's `+` through the `noAdd` prop.
