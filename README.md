@@ -5,17 +5,17 @@ the custom panels ("mods") in them, key bindings, theme, and the Agent Usage pan
 
 ## Screenshots
 
-**Agent Usage** (my own Herdr: Claude and Codex plan usage bars)
+**Agent Usage** (my own Herdr: Claude and Codex plan usage bars, compact view with refresh in the header; hover a bar for its reset time)
 
 ![Agent Usage](docs/screenshots/agent-usage.png)
 
-The Changes, Run and Databases screenshots use made-up data: a demo repo, demo run configs, and a local demo MySQL database.
+The Changes, Run and Databases screenshots use made-up data: a demo repo (`shop-web`), demo run configs, and a local demo MySQL database.
 
 **Changes** (commit, shelf and stash for the changed files)
 
 ![Changes](docs/screenshots/changes.png)
 
-**Run** (run configs with Run and Debug)
+**Run** (run configs with Run and Debug, and the + Add button)
 
 ![Run](docs/screenshots/run.png)
 
@@ -29,10 +29,13 @@ The Changes, Run and Databases screenshots use made-up data: a demo repo, demo r
 |---|---|
 | `layouts/jhs-panels.json` | The layout I use: Tokyo Night Glass sidebar and tab bar, with the Changes, Git, Run, Files and Databases panel on the right and the Agent Usage panel in the sidebar. |
 | `layouts/tokyo-glass.*` | Upstream Tokyo Night Glass layout (from herdr-tokyo-flow), unmodified. |
-| `mods/tokyo-*` | Tokyo Night Glass sidebar, queue, next-step, picker and the repo popup (Git via lazygit). `jhs-git` is the Git panel page. |
+| `mods/jhs-sidebar`, `jhs-queue`, `jhs-next-step` | Tokyo Night Glass sidebar, agent queue and next-step status. |
+| `mods/jhs-repo-popup` | Git and review popups (lazygit, `cmd-g`). |
+| `mods/jhs-git` | The Git panel page: branch, changed files, recent commits, branches and stash. |
+| `mods/jhs-tabs` | Copy of Herdr's tab bar, with the new-tab `+` moved to the right panel. |
 | `mods/jhs-tabs` | Copy of Herdr's built-in tab bar mod, with the new-tab `+` moved and removed from the left. |
 | `mods/t3u-chrome-db`, `t3u-files`, `t3u-chrome`, `t3u-picker`, `t3-picker` | Panel head (page tabs, `+` menu), the Files page, the chrome and pickers. Modified copies of the herdr-t3 mods. |
-| `mods/agent-usage` | Agent Usage panel (Claude and Codex plan usage bars). |
+| `mods/agent-usage` | Agent Usage panel (Claude and Codex plan usage bars). Compact view only, Korean text, refresh icon in the header, and a hover tooltip with each bar's reset time. |
 | `mods/git-diff`, `file-editor`, `commit-panel`, `side-nav` | Changes page: diff, file editor, commit box and side navigation. |
 | `mods/run-panel`, `pane` | Run configs panel and pane helpers. |
 | `mods/database`, `workspace-chrome`, `picker` | Databases panel, workspace chrome, and the picker bound to `cmd-p`. |
