@@ -225,7 +225,7 @@ export default class WorkspaceChrome extends View {
       const left = globalThis.window.viewport_size().width - (headPad(root) + this.headW) * z;
       at = { x: left + ((this.addX ?? 0) - (this.surfaceStrip.at ?? 0)) * z, y: (high / 2 + 12 + 6) * z };
     }
-    openOverlay({ mod: "t3u-chrome-db", kind: "popup", width: MENU_W, height: menuHeight(rows), ...(at ? { at } : {}), props: { part: "surface-menu", ...litProp(!press) } });
+    openOverlay({ mod: "t3u-chrome-db", kind: "popup", width: MENU_W, height: menuHeight(rows + 1), ...(at ? { at } : {}), props: { part: "surface-menu", ...litProp(!press) } });
   }
 
   // The space panel's head (docs/internals/specs/space-panel.md): T3's tabs, + after them in the same scrolled strip, T3's arrows
