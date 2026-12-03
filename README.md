@@ -32,13 +32,12 @@ The Changes, Run and Databases screenshots use made-up data: a demo repo (`shop-
 | Path | What it is |
 |---|---|
 | `layouts/jhs-panels.json` | The layout I use: Tokyo Night Glass sidebar and tab bar, with the Changes, Git, Run, Files and Databases panel on the right and the Agent Usage panel in the sidebar. |
-| `layouts/tokyo-glass.*` | Upstream Tokyo Night Glass layout (from herdr-tokyo-flow), unmodified. |
+| `layouts/tokyo-glass.*` | Tokyo Night Glass layout, unmodified. |
 | `mods/jhs-sidebar`, `jhs-queue`, `jhs-next-step` | Tokyo Night Glass sidebar, agent queue and next-step status. |
 | `mods/jhs-repo-popup` | Git and review popups (lazygit, `cmd-g`). |
 | `mods/jhs-git` | The Git panel page: branch, changed files, recent commits, branches and stash. |
-| `mods/jhs-tabs` | Copy of Herdr's tab bar, with the new-tab `+` moved to the right panel. |
-| `mods/jhs-tabs` | Copy of Herdr's built-in tab bar mod, with the new-tab `+` moved and removed from the left. |
-| `mods/t3u-chrome-db`, `t3u-files`, `t3u-chrome`, `t3u-picker`, `t3-picker` | Panel head (page tabs, `+` menu), the Files page, the chrome and pickers. Modified copies of the herdr-t3 mods. |
+| `mods/jhs-tabs` | Tab bar, with the new-tab `+` moved to the right panel. |
+| `mods/t3u-chrome-db`, `t3u-files`, `t3u-chrome`, `t3u-picker`, `t3-picker` | Panel head (page tabs, `+` menu), the Files page, the chrome and pickers. |
 | `mods/agent-usage` | Agent Usage panel (Claude and Codex plan usage bars). Compact view only, Korean text, refresh icon in the header, and a hover tooltip with each bar's reset time. |
 | `mods/git-diff`, `file-editor`, `commit-panel`, `side-nav` | Changes page: diff, file editor, commit box and side navigation. |
 | `mods/run-panel`, `pane` | Run configs panel and pane helpers. |
@@ -49,8 +48,6 @@ The Changes, Run and Databases screenshots use made-up data: a demo repo (`shop-
 | `config/agent-usage.config.toml` | Agent Usage config (`~/.config/agent-usage/config.toml`). Add your Claude/Codex profiles here. |
 | `config/agent-usage.local.example.json` | Machine-specific paths for the Agent Usage mod. The installer fills in your home folder. |
 | `config/run-configs.example.json` | Example Run panel configs. The installer copies it to `run-configs.json` if you have none. |
-
-Upstream plugins I built on, and what I changed, are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Install
 
@@ -70,12 +67,11 @@ are created only when they are missing. A second run never overwrites them.
 ### Requirements
 
 - Herdr (the app and the `herdr-app` CLI).
-- For the Agent Usage panel: the `usagebar` CLI from [senna-lang/herdr-agent-usage](https://github.com/senna-lang/herdr-agent-usage).
+- For the Agent Usage panel: the `usagebar` CLI (install it separately).
   The installer expects it at `~/.local/bin/usagebar`. Edit `mods/agent-usage/local.json` if it lives elsewhere.
 - Claude Code and/or Codex, if you want their usage bars.
-- The upstream plugins in [THIRD_PARTY.md](THIRD_PARTY.md), if a layout you pick uses them.
 
 ## Notes
 
 - Layouts and mods are plain JSON and JavaScript. Read them before you install.
-- The `t3u-*` mods are standalone: they only import their own files and don't call any `t3-*` mod. `cloned_from` in each `mod.json` only records where a mod was copied from.
+- The `t3u-*` mods are standalone: they only import their own files and don't call any `t3-*` mod.

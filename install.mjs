@@ -77,4 +77,4 @@ writeIfMissing(join(app, "run-configs.json"), fill(readFileSync(join(here, "conf
 
 log("");
 log("Done. Herdr reloads mods in place. Backups (if any): " + backupRoot);
-log("Needs separately (see README): the usagebar CLI for the Agent Usage panel, and the upstream plugins in THIRD_PARTY.md.");
+log("Needs separately (see README): the usagebar CLI for the Agent Usage panel.");
