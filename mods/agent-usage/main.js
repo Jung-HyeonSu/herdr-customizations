@@ -44,6 +44,17 @@ function parentDir(file) {
 // The monospace face of the user's terminal, for tags and code.
 const monoFont = () => settings().font_family ?? "JetBrains Mono";
 
+
+// Hover text for a usage bar: when its window resets (local time), and how long that is.
+const pad = (n) => String(n).padStart(2, "0");
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function resetText(w) {
+  if (!w.resetsAt) return "No reset time reported";
+  const d = new Date(w.resetsAt * 1000);
+  const when = `${DAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `Resets ${when}${w.resetIn ? ` (in ${w.resetIn})` : ""}`;
+}
+
 export default class AgentUsage extends View {
   init(_props, cx) {
     this.handle = cx.focus_handle();
@@ -270,7 +281,7 @@ export default class AgentUsage extends View {
     }
     for (const w of p.windows) {
       const band = bands[w.band] ?? t.muted;
-      rows.push(h_flex().h(22).gap(8).items_center().when(stale, (el) => el.opacity(0.45))
+      rows.push(h_flex().h(22).gap(8).items_center().when(stale, (el) => el.opacity(0.45)).tooltip(resetText(w))
         .child(div().w(24).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child(w.tag))
         .child(div().flex_1().min_w(0).h(6).rounded(3).bg(band + "26")
           .child(div().h_full().rounded(3).bg(band).w(fillWidth(w))))
