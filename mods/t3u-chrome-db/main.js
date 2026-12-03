@@ -218,7 +218,7 @@ export default class WorkspaceChrome extends View {
   // window's right, + after the tabs as the strip has them scrolled. A popup's `at` is in zoomed px.
   openSurfaceMenu(press) {
     // The popup is as tall as its rows: Files, Changes, and Usage or Review when the panel has them.
-    const z = zoomOf(), pages = panelState().pages, rows = 3 + (pages.includes("usage") ? 1 : 0) + (pages.includes("review") ? 1 : 0) + (pages.includes("database") ? 1 : 0);
+    const z = zoomOf(), pages = panelState().pages, rows = 3 + (pages.includes("git") ? 1 : 0) + (pages.includes("usage") ? 1 : 0) + (pages.includes("review") ? 1 : 0) + (pages.includes("database") ? 1 : 0);
     let at = hang(press, 0, { align: "start", gap: 6 }).at;
     if (!at && this.headW) {
       const root = layout(), high = layoutNode(root, "panel-head")?.size?.px ?? 40;
