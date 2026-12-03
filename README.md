@@ -38,6 +38,7 @@ The Changes, Run and Databases screenshots use made-up data: a demo repo (`shop-
 | `mods/jhs-git` | The Git panel page: branch, changed files, recent commits, branches and stash. |
 | `mods/jhs-tabs` | Tab bar, with the new-tab `+` moved to the right panel. |
 | `mods/t3u-chrome-db`, `t3u-files`, `t3u-chrome`, `t3u-picker`, `t3-picker` | Panel head (page tabs, `+` menu), the Files page, the chrome and pickers. |
+| `mods/new-menu`, `mods/worktree` | The `+` tab menu (new terminal, new worktree, open worktree) and the worktree dialog. |
 | `mods/agent-usage` | Agent Usage panel (Claude and Codex plan usage bars). Compact view only, Korean text, refresh icon in the header, and a hover tooltip with each bar's reset time. |
 | `mods/git-diff`, `file-editor`, `commit-panel`, `side-nav` | Changes page: diff, file editor, commit box and side navigation. |
 | `mods/run-panel`, `pane` | Run configs panel and pane helpers. |
