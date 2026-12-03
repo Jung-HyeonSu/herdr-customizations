@@ -76,7 +76,6 @@ function showSurfaces(next, keepDetails = false) {
   save({ tabs: next.tabs, active: next.active, open: true });
   run("layout.select", { stack: "panel-body", child: slot(next.active) });
   showPanel(true);
-  if (!keepDetails) run("t3u-actions.dismiss-details", {});
 }
 
 /** A tab picked (its tab, a key): it shows and is revealed again. */
@@ -161,7 +160,6 @@ export function togglePanel(page) {
   else {
     run("layout.select", { stack: "panel-body", child: "panel-empty" });
     showPanel(true);
-    run("t3u-actions.dismiss-details", {});
     save({ open: true, wide: false });
   }
 }
