@@ -78,4 +78,4 @@ are created only when they are missing. A second run never overwrites them.
 ## Notes
 
 - Layouts and mods are plain JSON and JavaScript. Read them before you install.
-- The `t3u` mods rely on the `t3` mods they were copied from. Keep both if you use the `jhs-panels` layout.
+- The `t3u-*` mods are standalone: they only import their own files and don't call any `t3-*` mod. `cloned_from` in each `mod.json` only records where a mod was copied from.
