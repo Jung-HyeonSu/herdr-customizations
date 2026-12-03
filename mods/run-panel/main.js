@@ -32,6 +32,8 @@ export default class RunPanel extends View {
   }
 
   spaceName() { return spaces().find((s) => s.active)?.name ?? null; }
+  // herdr.space labels take the space's id (sp...), not its name: an unknown id makes Herdr create a new space.
+  spaceId() { return spaces().find((s) => s.active)?.id ?? null; }
 
   redrawIfChanged(cx) {
     const sig = JSON.stringify([this.configs, this.runs, this.selected, this.log, this.error]);
@@ -54,6 +56,7 @@ export default class RunPanel extends View {
     if (!r || r.code !== 0) { this.error = "herdr-core is not reachable"; return; }
     this.error = null;
     const space = this.spaceName();
+    const spaceId = this.spaceId();
     const runs = [];
     for (const t of JSON.parse(r.stdout).terminals ?? []) {
       if (!this.meta[t.address]) {
@@ -63,7 +66,7 @@ export default class RunPanel extends View {
         this.meta[t.address] = { name: labels["herdr.name"] ?? t.address, mode: labels["herdr.mode"] ?? "run", space: labels["herdr.space"] ?? null, where: t.where ?? null };
       }
       const m = this.meta[t.address];
-      const mine = space && (m.space === space || (m.where ?? "").startsWith(`${space} /`));
+      const mine = (spaceId && m.space === spaceId) || (space && (m.space === space || (m.where ?? "").startsWith(`${space} /`)));
       if (mine) runs.push({ address: t.address, name: m.name, mode: m.mode, state: t.state });
     }
     this.runs = runs;
@@ -95,7 +98,7 @@ export default class RunPanel extends View {
     if (this.liveRun(cfg.name)) { this.error = `${cfg.name} is already running`; cx.notify(); return; }
     const command = mode === "debug" ? cfg.debug : cfg.command;
     await sh('cd "$1" && hc run --bg --outlive-parent --label herdr.kind=run --label "herdr.name=$2" --label "herdr.space=$4" --label "herdr.mode=$5" -- sh -lc "$3"',
-      [cfg.cwd, cfg.name, command, this.spaceName() ?? "", mode]);
+      [cfg.cwd, cfg.name, command, this.spaceId() ?? "", mode]);
     await this.refreshList();
     this.selected = this.liveRun(cfg.name)?.address ?? this.selected;
     cx.notify();
