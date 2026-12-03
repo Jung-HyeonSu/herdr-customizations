@@ -27,20 +27,16 @@ The Changes, Run and Databases screenshots use made-up data: a demo repo, demo r
 
 | Path | What it is |
 |---|---|
-| `layouts/herdr-t3u.json` | Most recent main layout: sidebar with Spaces, Agents and Agent Usage, tab bar, Inbox, footer. Cloned from `main`. |
-| `layouts/herdr-t3u-db.json` | Variant of `herdr-t3u` that uses the `t3u-chrome-db` mod. |
-| `layouts/herdr-t3.json` | Modified copy of the herdr-t3 layout. |
-| `layouts/main.json`, `main-usage.json`, `terminals.json` | Plain main layout, a variant with usage, and a terminals-only layout. |
-| `layouts/agent-usage.json` | Layout that shows the Agent Usage panel. |
-| `layouts/win98.json` | Windows 98 style layout (with the `win98` mod and `themes/win98.json`). |
-| `mods/t3u-*` | My `t3u` mods: spaces, agents, tabs, chrome/status bar, files, inbox, menus, pane, picker, actions, home. Modified copies of the `t3-*` mods from herdr-t3. |
-| `mods/t3-*` | Upstream herdr-t3 mods, as I use them. |
-| `mods/agent-usage`, `agent-usage-tabs`, `claude-usage` | Agent Usage panel (Claude and Codex plan usage bars) and its tabs. |
-| `mods/git-diff`, `git-panel`, `file-editor`, `files`, `changes`, `commit-panel`, `commit-menu`, `review`, `pulls-review`, `worktree` | Git, review and file panels. |
-| `mods/run-panel`, `terminals-bar`, `terminals-pane`, `pane`, `peek` | Run configs panel, terminal bar and pane helpers. |
-| `mods/win98` | The Windows 98 desktop/taskbar/window mod, with its bundled fonts (see `mods/win98/fonts/LICENSE-*`). |
-| `mods/database`, `machine-add`, `spaces`, `tabs`, `menu`, `new-menu`, `picker`, `prompt`, `confirm`, `toast`, `help`, `agents`, `side-nav`, `workspace-*`, `editor-links` | Smaller panels and dialogs that the layouts use. |
-| `themes/` | Themes (`atom-one-dark.json`, `win98.json`). |
+| `layouts/tokyo-glass-panels.json` | The layout I use: Tokyo Night Glass sidebar and tab bar, with the Changes, Git, Run, Files and Databases panel on the right and the Agent Usage panel in the sidebar. |
+| `layouts/tokyo-glass.*` | Upstream Tokyo Night Glass layout (from herdr-tokyo-flow), unmodified. |
+| `mods/tokyo-*` | Tokyo Night Glass sidebar, queue, next-step, picker and the repo popup (Git via lazygit). `tokyo-git` is the Git panel page. |
+| `mods/tabs-quiet` | Copy of Herdr's built-in tab bar mod, with the new-tab `+` moved and removed from the left. |
+| `mods/t3u-chrome-db`, `t3u-files`, `t3u-chrome`, `t3u-picker`, `t3-picker` | Panel head (page tabs, `+` menu), the Files page, the chrome and pickers. Modified copies of the herdr-t3 mods. |
+| `mods/agent-usage` | Agent Usage panel (Claude and Codex plan usage bars). |
+| `mods/git-diff`, `file-editor`, `commit-panel`, `side-nav` | Changes page: diff, file editor, commit box and side navigation. |
+| `mods/run-panel`, `pane` | Run configs panel and pane helpers. |
+| `mods/database`, `workspace-chrome`, `picker` | Databases panel, workspace chrome, and the picker bound to `cmd-p`. |
+| `themes/` | Themes (`atom-one-dark.json`). |
 | `config/keys.json` | My key bindings. |
 | `config/settings.json` | App settings (font size, appearance, sounds). |
 | `config/agent-usage.config.toml` | Agent Usage config (`~/.config/agent-usage/config.toml`). Add your Claude/Codex profiles here. |
@@ -75,4 +71,4 @@ are created only when they are missing. A second run never overwrites them.
 ## Notes
 
 - Layouts and mods are plain JSON and JavaScript. Read them before you install.
-- The `t3u` mods rely on the `t3` mods they were copied from. Keep both if you use the `t3u` layouts.
+- The `t3u` mods rely on the `t3` mods they were copied from. Keep both if you use the `tokyo-glass-panels` layout.
