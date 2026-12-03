@@ -5,31 +5,23 @@ the custom panels ("mods") in them, key bindings, theme, and the Agent Usage pan
 
 ## Screenshots
 
-Captured from a separate demo Herdr window with made-up spaces and output. No real project data is shown.
+**Agent Usage** (my own Herdr: Claude and Codex plan usage bars)
 
-**Main layout with the Agent Usage panel** (`herdr-t3u`): spaces, agents, and usage bars in the sidebar.
+![Agent Usage](docs/screenshots/agent-usage.png)
 
-![Main layout with Agent Usage](docs/screenshots/main-agent-usage.png)
+The Changes, Run and Databases screenshots use made-up data: a demo repo, demo run configs, and a local demo MySQL database.
 
-**Layout with the database panel** (`herdr-t3u-db`)
+**Changes** (commit, shelf and stash for the changed files)
 
-![herdr-t3u-db](docs/screenshots/herdr-t3u-db.png)
+![Changes](docs/screenshots/changes.png)
 
-**herdr-t3 layout** (modified copy)
+**Run** (run configs with Run and Debug)
 
-![herdr-t3](docs/screenshots/herdr-t3.png)
+![Run](docs/screenshots/run.png)
 
-**Agent Usage layout** (`agent-usage`)
+**Databases** (connection list)
 
-![agent-usage layout](docs/screenshots/agent-usage-layout.png)
-
-**Terminals layout** (`terminals`)
-
-![terminals](docs/screenshots/terminals.png)
-
-**Windows 98 layout** (`win98`)
-
-![win98](docs/screenshots/win98.png)
+![Databases](docs/screenshots/databases.png)
 
 ## What is in here
 
