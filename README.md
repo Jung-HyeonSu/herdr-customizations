@@ -3,6 +3,34 @@
 My personal [Herdr](https://herdr.dev) setup, shared so others can copy it: the layouts (window arrangements),
 the custom panels ("mods") in them, key bindings, theme, and the Agent Usage panel config.
 
+## Screenshots
+
+Captured from a separate demo Herdr window with made-up spaces and output. No real project data is shown.
+
+**Main layout with the Agent Usage panel** (`herdr-t3u`): spaces, agents, and usage bars in the sidebar.
+
+![Main layout with Agent Usage](docs/screenshots/main-agent-usage.png)
+
+**Layout with the database panel** (`herdr-t3u-db`)
+
+![herdr-t3u-db](docs/screenshots/herdr-t3u-db.png)
+
+**herdr-t3 layout** (modified copy)
+
+![herdr-t3](docs/screenshots/herdr-t3.png)
+
+**Agent Usage layout** (`agent-usage`)
+
+![agent-usage layout](docs/screenshots/agent-usage-layout.png)
+
+**Terminals layout** (`terminals`)
+
+![terminals](docs/screenshots/terminals.png)
+
+**Windows 98 layout** (`win98`)
+
+![win98](docs/screenshots/win98.png)
+
 ## What is in here
 
 | Path | What it is |
