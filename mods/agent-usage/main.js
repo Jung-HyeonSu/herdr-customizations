@@ -47,12 +47,16 @@ const monoFont = () => settings().font_family ?? "JetBrains Mono";
 
 // Hover text for a usage bar: when its window resets (local time), and how long that is.
 const pad = (n) => String(n).padStart(2, "0");
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+// Hover text for a usage bar: when its window resets (local time), and how long that is from now.
 function resetText(w) {
-  if (!w.resetsAt) return "No reset time reported";
+  if (!w.resetsAt) return "초기화 시간 정보 없음";
   const d = new Date(w.resetsAt * 1000);
-  const when = `${DAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  return `Resets ${when}${w.resetIn ? ` (in ${w.resetIn})` : ""}`;
+  const when = `${d.getMonth() + 1}/${d.getDate()}(${DAYS[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const mins = Math.max(0, Math.round((w.resetsAt * 1000 - Date.now()) / 60000));
+  const left = mins >= 1440 ? `${Math.floor(mins / 1440)}일 ${Math.floor((mins % 1440) / 60)}시간 후`
+    : mins >= 60 ? `${Math.floor(mins / 60)}시간 ${mins % 60}분 후` : `${mins}분 후`;
+  return `초기화 ${when} (${left})`;
 }
 
 export default class AgentUsage extends View {
@@ -218,12 +222,12 @@ export default class AgentUsage extends View {
 
   header(t, count, cx) {
     return h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
-      .child(div().font_semibold().child("Agent Usage"))
+      .child(div().font_semibold().child("에이전트 사용량"))
       .when(count > 0, (el) => el.child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted)
-        .child(`${count} ${count === 1 ? "account" : "accounts"}`)))
+        .child(`계정 ${count}개`)))
       .child(div().flex_1())
       .child(div().id("refresh").size(26).flex().items_center().justify_center().rounded(6).cursor_pointer()
-        .hover((st) => st.bg(t.hover)).tooltip("Refresh (r)")
+        .hover((st) => st.bg(t.hover)).tooltip("새로고침 (r)")
         .on_click((_e, cx) => this.refresh(cx))
         .child(svg("mods/agent-usage/icons/refresh-cw.svg").size(14).text_color(this.busy ? t.dim : t.foreground)));
   }

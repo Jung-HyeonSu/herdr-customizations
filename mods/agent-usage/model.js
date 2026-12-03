@@ -31,14 +31,14 @@ export const emptyTitle = (message) => message.replace(/^\((.*)\)$/, "$1").repla
 
 export const clock = (ms) => new Date(ms).toTimeString().slice(0, 5);
 export const tilde = (path, homeDir) => (path && homeDir && path.startsWith(homeDir) ? "~" + path.slice(homeDir.length) : path ?? "");
-export const sourceText = (source, homeDir) => (!source || source === "none" ? "no source" : tilde(source, homeDir));
+export const sourceText = (source, homeDir) => (!source || source === "none" ? "소스 없음" : tilde(source, homeDir));
 
 export function ago(ms, now) {
   const min = Math.max(0, Math.round((now - ms) / 60000));
-  if (min < 1) return "just now";
-  if (min < 60) return `${min}m ago`;
+  if (min < 1) return "방금";
+  if (min < 60) return `${min}분 전`;
   const h = Math.floor(min / 60);
-  return h < 48 ? `${h}h ago` : `${Math.floor(h / 24)}d ago`;
+  return h < 48 ? `${h}시간 전` : `${Math.floor(h / 24)}일 전`;
 }
 
 // The open agent panes, in the shape `--panes` takes. `agents` and `panes`
@@ -87,30 +87,37 @@ export const accountTitle = (p) => p.profileLabel || p.accountLabel || p.label;
 // The line right of an account: its login or home, and the dirs sharing it.
 export function hint(p, homeDir) {
   const identity = p.family === "claude" || p.identity?.includes("@") ? p.identity : tilde(p.identity, homeDir);
-  return [identity, ...p.alsoIn.map((label) => `also ${label}`)].filter(Boolean).join(" · ");
+  return [identity, ...p.alsoIn.map((label) => `함께 사용 ${label}`)].filter(Boolean).join(" · ");
 }
 
-export const percentWord = (report) => (report?.limitPercent === "used" ? "used" : "left");
+export const percentWord = (report) => (report?.limitPercent === "used" ? "사용" : "남음");
+
+// usagebar's own English notes, in Korean (anything else passes through).
+export function koEmpty(message) {
+  const map = { "no agent panes open": "열린 에이전트 패널 없음", "no usage data yet": "아직 사용량 데이터 없음" };
+  const key = String(message).replace(/^\((.*)\)$/, "$1").toLowerCase();
+  return map[key] ?? emptyTitle(message);
+}
 
 // The per-pane token split line, or null when there is nothing to show.
 export function shareLine(p, enabled) {
   const share = enabled ? (p.paneActivity?.panes ?? []) : [];
   if (!share.length) return null;
-  return { tag: `${p.paneActivity.tag} share`, text: share.map((s) => `${s.label} ${Math.round(s.sharePercent)}%`).join(" · ") };
+  return { tag: `${p.paneActivity.tag} 공유`, text: share.map((s) => `${s.label} ${Math.round(s.sharePercent)}%`).join(" · ") };
 }
 
 // Nothing recorded yet is a normal state, not a problem: say when it fills in.
 export function noDataText(p, homeDir) {
   const agent = FAMILIES[p.family]?.name ?? p.label;
-  return p.home ? `No usage yet · updates when ${agent} runs in ${tilde(p.home, homeDir)}` : "No usage yet";
+  return p.home ? `사용량 없음 · ${agent}을(를) ${tilde(p.home, homeDir)}에서 실행하면 갱신` : "사용량 없음";
 }
 
 // The source / freshness line under an account.
 export function metaText(p, now, homeDir) {
   const stale = p.status === "stale";
   const parts = stale
-    ? [`stale ~${p.staleMinutes}m ago`, sourceText(p.source, homeDir)]
-    : p.windows.length ? [sourceText(p.source, homeDir), `updated ${ago(p.fetchedAtMs, now)}`] : [sourceText(p.source, homeDir)];
+    ? [`오래됨 ~${p.staleMinutes}분 전`, sourceText(p.source, homeDir)]
+    : p.windows.length ? [sourceText(p.source, homeDir), `갱신 ${ago(p.fetchedAtMs, now)}`] : [sourceText(p.source, homeDir)];
   return parts.join(" · ");
 }
 
@@ -124,26 +131,26 @@ export function compactName(p, g) {
 }
 
 // What the compact view says for an account with no window.
-export const compactPlaceholder = (p) => (p.status === "needs-login" ? `run ${p.action}` : p.status === "no-data" ? "no usage yet" : "no data");
+export const compactPlaceholder = (p) => (p.status === "needs-login" ? `${p.action} 실행` : p.status === "no-data" ? "사용량 없음" : "데이터 없음");
 
 export const lowCacheText = (report) =>
-  "⚠ low cache performance: " + (report?.lowCachePanes ?? []).map((p) => `${p.label} ${p.hitPercent.toFixed(1)}%`).join(", ");
+  "⚠ 캐시 효율 낮음: " + (report?.lowCachePanes ?? []).map((p) => `${p.label} ${p.hitPercent.toFixed(1)}%`).join(", ");
 
 // The title of the empty state.
 export function emptyStateTitle(report, error, all) {
-  if (!report) return error ? "No data" : "Loading…";
-  if (report.emptyMessage) return emptyTitle(report.emptyMessage);
-  return all ? "No usage data yet" : "No agent panes open";
+  if (!report) return error ? "데이터 없음" : "불러오는 중…";
+  if (report.emptyMessage) return koEmpty(report.emptyMessage);
+  return all ? "아직 사용량 데이터 없음" : "열린 에이전트 패널 없음";
 }
 
 export function footerText(updatedAt, busy, everyMs) {
-  return updatedAt ? `Updated ${clock(updatedAt)} · every ${everyMs / 1000}s` : busy ? "Loading…" : "";
+  return updatedAt ? `${clock(updatedAt)} 갱신 · ${everyMs / 1000}초마다` : busy ? "불러오는 중…" : "";
 }
 
 // A failed usagebar run as a one-line message.
 export function errorText(message, binary, homeDir) {
   return String(message).includes("No such file")
-    ? `usagebar not found at ${tilde(binary, homeDir)}: run scripts/herdr-app-install.sh`
+    ? `usagebar를 찾을 수 없음: ${tilde(binary, homeDir)} (scripts/herdr-app-install.sh 실행)`
     : String(message);
 }
 
