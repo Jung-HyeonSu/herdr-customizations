@@ -1,0 +1,15 @@
+{
+  "place": "none",
+  "palette": [
+    {
+      "title": "Next agent that needs you",
+      "command": "tokyo-queue.next",
+      "words": "queue"
+    },
+    {
+      "title": "Focus mode: only pinned spaces notify",
+      "command": "tokyo-queue.focus",
+      "words": "focus quiet notifications pin"
+    }
+  ]
+}

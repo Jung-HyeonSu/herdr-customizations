@@ -1,0 +1,279 @@
+{
+  "id": "root",
+  "type": "row",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "content": {
+            "mod": "workspace-chrome"
+          },
+          "size": {
+            "px": 46
+          },
+          "window_drag": true
+        },
+        {
+          "id": "lists",
+          "type": "block",
+          "content": {
+            "mod": "tokyo-sidebar"
+          },
+          "size": {
+            "weight": 1
+          }
+        },
+        {
+          "id": "pets",
+          "type": "block",
+          "content": {
+            "mod": "tokyo-queue",
+            "props": {
+              "view": "pets"
+            }
+          },
+          "size": {
+            "px": 136
+          }
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "content": {
+            "mod": "workspace-chrome",
+            "props": {
+              "footer": true
+            }
+          },
+          "size": {
+            "px": 69
+          }
+        }
+      ],
+      "size": {
+        "px": 280
+      },
+      "min": 220,
+      "max": 480,
+      "background": "#1a1b26cc",
+      "border": {
+        "width": 1,
+        "color": "border"
+      },
+      "radius": 12,
+      "shadow": "lg"
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "editor",
+          "type": "column",
+          "children": [
+            {
+              "id": "tab-bar",
+              "type": "row",
+              "children": [
+                {
+                  "id": "tabs",
+                  "type": "block",
+                  "content": {
+                    "mod": "tabs"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "window_drag": true
+                },
+                {
+                  "id": "tokyo-repo-popup-buttons",
+                  "type": "block",
+                  "content": {
+                    "mod": "tokyo-repo-popup",
+                    "props": {
+                      "role": "buttons"
+                    }
+                  },
+                  "size": {
+                    "px": 136
+                  },
+                  "window_drag": true
+                }
+              ],
+              "size": {
+                "px": 42
+              },
+              "resizable": false
+            },
+            {
+              "id": "work-body",
+              "type": "row",
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "header": {
+                        "content": {
+                          "mod": "pane"
+                        },
+                        "reveal": "always",
+                        "height": 30,
+                        "position": "top"
+                      },
+                      "background": "#00000000",
+                      "border": {
+                        "width": 1,
+                        "color": "border"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "#82aaff80"
+                      },
+                      "radius": 10,
+                      "gap": 6
+                    }
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "files"
+                          }
+                        }
+                      ],
+                      "active": "files"
+                    }
+                  ],
+                  "size": {
+                    "px": 340
+                  },
+                  "min": 260,
+                  "max": 900,
+                  "hidden": true
+                }
+              ],
+              "padding": 6,
+              "gap": 6
+            },
+            {
+              "id": "status",
+              "type": "row",
+              "children": [
+                {
+                  "id": "status-queue",
+                  "type": "block",
+                  "content": {
+                    "mod": "tokyo-queue"
+                  },
+                  "size": {
+                    "weight": 1
+                  }
+                },
+                {
+                  "id": "status-step",
+                  "type": "block",
+                  "content": {
+                    "mod": "tokyo-next-step"
+                  },
+                  "size": {
+                    "px": 440
+                  }
+                }
+              ],
+              "size": {
+                "px": 28
+              },
+              "resizable": false
+            }
+          ],
+          "background": "#1a1b26cc",
+          "border": {
+            "width": 1,
+            "color": "border"
+          },
+          "radius": 12,
+          "shadow": "lg",
+          "resizable": false
+        }
+      ],
+      "gap": 6,
+      "resizable": false
+    }
+  ],
+  "background": {
+    "image": "layouts/tokyo-glass.jpg",
+    "fit": "cover"
+  },
+  "padding": 6,
+  "colors": {
+    "accent": "#82aaff",
+    "accent_foreground": "#1e2030",
+    "ansi0": "#1b1d2b",
+    "ansi1": "#ff757f",
+    "ansi10": "#c7fb6d",
+    "ansi11": "#ffd8ab",
+    "ansi12": "#9ab8ff",
+    "ansi13": "#caabff",
+    "ansi14": "#b2ebff",
+    "ansi15": "#c8d3f5",
+    "ansi2": "#c3e88d",
+    "ansi3": "#ffc777",
+    "ansi4": "#82aaff",
+    "ansi5": "#c099ff",
+    "ansi6": "#86e1fc",
+    "ansi7": "#828bb8",
+    "ansi8": "#444a73",
+    "ansi9": "#ff8d94",
+    "background": "#00000000",
+    "blocked": "#ff757f",
+    "border": "#82aaff33",
+    "canvas": "#1a1b26d9",
+    "chrome": "#00000000",
+    "dim": "#737aa2",
+    "done": "#c3e88d",
+    "foreground": "#c8d3f5",
+    "hover": "#c8d3f51a",
+    "idle": "#636da6",
+    "input": "#82aaff4d",
+    "muted": "#a9b1d6",
+    "popover": "#1e2030",
+    "raised": "#2f334dcc",
+    "selected": "#82aaff38",
+    "selection": "#2d3f76",
+    "solid": "#82aaff",
+    "solid_foreground": "#1e2030",
+    "surface": "#00000000",
+    "unknown": "#737aa2",
+    "working": "#82aaff"
+  },
+  "terminal_padding": [
+    14,
+    12
+  ],
+  "terminal_opacity": 0,
+  "gap": 6,
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "toast": "tokyo-toast",
+  "preview": "layouts/tokyo-glass.svg"
+}

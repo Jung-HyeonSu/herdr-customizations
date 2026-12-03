@@ -269,7 +269,7 @@ export default class WorkspaceChrome extends View {
       .child(div().id("surface-scroll").relative().flex_1().min_w(0).h_full().overflow_hidden()
         .on_size_change((size, cx) => { const w = size.width / zoomOf(); if (this.surfaceRoom !== w) { this.surfaceRoom = w; cx.notify(); } })
         .on_scroll_wheel((e, cx) => { stripWheel(strip, e); cx.notify(); })
-        .child(h_flex().id("surface-strip").h_full().ml(-at).gap(4).items_center().children(s.tabs.map(page)).child(add))
+        .child(h_flex().id("surface-strip").h_full().ml(-at).gap(4).items_center().children(s.tabs.map(page)).when(!props()?.noAdd, el => el.child(add)))
         .children(stripFades(t.chrome, strip)))
       // T3's: together, only while the tabs overflow, each greyed at its end.
       .when(over, el => el.child(h_flex().id("surface-arrows").flex_none().gap(GROUP_GAP).items_center()
