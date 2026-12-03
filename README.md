@@ -7,21 +7,21 @@ the custom panels ("mods") in them, key bindings, theme, and the Agent Usage pan
 
 **Agent Usage** (my own Herdr: Claude and Codex plan usage bars, compact view with refresh in the header; hover a bar for its reset time)
 
-![Agent Usage](docs/screenshots/agent-usage.png)
+![Agent Usage](docs/screenshots/agent-usage-v2.png)
 
 The Changes, Run and Databases screenshots use made-up data: a demo repo (`shop-web`), demo run configs, and a local demo MySQL database.
 
 **Changes** (commit, shelf and stash for the changed files)
 
-![Changes](docs/screenshots/changes.png)
+![Changes](docs/screenshots/changes-v2.png)
 
 **Run** (run configs with Run and Debug, and the + Add button)
 
-![Run](docs/screenshots/run.png)
+![Run](docs/screenshots/run-v2.png)
 
 **Databases** (connection list)
 
-![Databases](docs/screenshots/databases.png)
+![Databases](docs/screenshots/databases-v2.png)
 
 ## What is in here
 
