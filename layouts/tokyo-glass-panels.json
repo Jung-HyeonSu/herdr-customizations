@@ -265,6 +265,13 @@
                           ]
                         },
                         {
+                          "id": "git",
+                          "type": "block",
+                          "content": {
+                            "mod": "tokyo-git"
+                          }
+                        },
+                        {
                           "id": "run",
                           "type": "block",
                           "content": {

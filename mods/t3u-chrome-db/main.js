@@ -295,6 +295,7 @@ export default class WorkspaceChrome extends View {
       { label: "Close all", act: () => closeSurface(p.target, "all") },
     ] : [
       { label: "Files", key: "f", icon: "mods/t3u-chrome-db/icons/folder-tree.svg", act: () => showPage("files") },
+      ...(s.pages.includes("git") ? [{ label: "Git", key: "g", icon: "mods/t3u-chrome-db/icons/git.svg", act: () => showPage("git") }] : []),
       ...(s.pages.includes("usage") ? [{ label: "Usage", key: "u", icon: "mods/t3u-chrome-db/icons/usage.svg", act: () => showPage("usage") }] : []),
       { label: "Changes", key: "c", icon: "mods/t3u-chrome-db/icons/git.svg", act: () => showPage("changes") },
       { label: "Run", key: "n", icon: "mods/t3u-chrome-db/icons/git.svg", act: () => showPage("run") },
