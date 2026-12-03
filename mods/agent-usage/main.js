@@ -225,7 +225,7 @@ export default class AgentUsage extends View {
       .child(div().id("refresh").size(26).flex().items_center().justify_center().rounded(6).cursor_pointer()
         .hover((st) => st.bg(t.hover)).tooltip("Refresh (r)")
         .on_click((_e, cx) => this.refresh(cx))
-        .child(svg("icons/refresh-cw.svg").size(14).text_color(this.busy ? t.dim : t.foreground)));
+        .child(svg("mods/agent-usage/icons/refresh-cw.svg").size(14).text_color(this.busy ? t.dim : t.foreground)));
   }
 
   icon(family, t, size = 16) {
