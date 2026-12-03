@@ -5,6 +5,10 @@ the custom panels ("mods") in them, key bindings, theme, and the Agent Usage pan
 
 ## Screenshots
 
+**Whole window** (the layout: sidebar with spaces and Agent Usage, terminal in the middle, Changes panel on the right with Changes, Run, Files and Databases in the top bar; made-up demo data)
+
+![Whole window](docs/screenshots/overview-v2.png)
+
 **Agent Usage** (my own Herdr: Claude and Codex plan usage bars, compact view with refresh in the header; hover a bar for its reset time)
 
 ![Agent Usage](docs/screenshots/agent-usage-v2.png)
