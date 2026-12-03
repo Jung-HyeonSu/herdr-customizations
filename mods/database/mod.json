@@ -1,0 +1,15 @@
+{
+  "place": "none",
+  "title": "Databases",
+  "focusable": true,
+  "overlay": { "width": 1080, "height": 660 },
+  "palette": [
+    {
+      "title": "Databases: Show Panel",
+      "command": "layout.select",
+      "args": { "stack": "panel-body", "child": "database" },
+      "group": "Database",
+      "words": "db sql mysql oracle table query intellij data source"
+    }
+  ]
+}

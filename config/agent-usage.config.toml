@@ -1,0 +1,18 @@
+# usagebar config for the herdr-app Agent Usage panel
+# (HERDR_PLUGIN_CONFIG_DIR points here; see README "herdr-app").
+
+[notify]
+# The panel posts toasts through herdr-app (usagebar notify --json); keep the
+# herdr CLI delivery and the Claude statusLine bridge from sending them too.
+delivery = "external"
+
+# Accounts, one entry per config dir / home, e.g.:
+# [[claude.profiles]]
+# id = "claude-1"
+# label = "claude-1"
+# config_dir = "~/.claude-1"
+#
+# [[codex.profiles]]
+# id = "codex"
+# label = "codex"
+# codex_home = "~/.codex"

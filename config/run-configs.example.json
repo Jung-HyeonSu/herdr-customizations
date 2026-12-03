@@ -1,0 +1,14 @@
+[
+  {
+    "name": "frontend-dev",
+    "cwd": "__HOME__/projects/my-frontend",
+    "command": "export PATH=\"$HOME/Library/pnpm/bin:$PATH\"; pnpm run dev",
+    "debug": "export PATH=\"$HOME/Library/pnpm/bin:$PATH\"; NODE_OPTIONS=--inspect pnpm run dev"
+  },
+  {
+    "name": "backend",
+    "cwd": "__HOME__/projects/my-backend",
+    "command": "./gradlew --console=plain bootRun --args='--spring.profiles.active=local'",
+    "debug": "./gradlew --console=plain bootRun --debug-jvm --args='--spring.profiles.active=local'"
+  }
+]

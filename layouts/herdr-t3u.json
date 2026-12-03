@@ -1,0 +1,495 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "main",
+    "version": "0.1.10"
+  },
+  "type": "row",
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "content": {
+            "mod": "t3u-chrome"
+          },
+          "size": {
+            "px": 40
+          },
+          "window_drag": true
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "stack",
+          "children": [
+            {
+              "id": "lists",
+              "type": "column",
+              "children": [
+                {
+                  "id": "spaces",
+                  "type": "block",
+                  "content": {
+                    "mod": "t3u-spaces",
+                    "props": {
+                      "newMenu": "t3u-new-menu"
+                    }
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90
+                },
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "content": {
+                    "mod": "t3u-agents"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90
+                },
+                {
+                  "id": "usage",
+                  "type": "block",
+                  "content": {
+                    "mod": "agent-usage"
+                  },
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 150
+                }
+              ]
+            },
+            {
+              "id": "inbox",
+              "type": "block",
+              "content": {
+                "mod": "t3u-inbox",
+                "props": {
+                  "newMenu": "t3u-new-menu",
+                  "home": "t3u-tabs.home",
+                  "menu": "t3u-menu"
+                }
+              }
+            }
+          ],
+          "active": "lists"
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "content": {
+            "mod": "t3u-chrome",
+            "props": {
+              "footer": true
+            }
+          },
+          "size": {
+            "px": 44
+          }
+        }
+      ],
+      "size": {
+        "px": 256
+      },
+      "min": 243,
+      "max": 480,
+      "background": "chrome",
+      "resizable": false
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        {
+          "id": "work-view",
+          "type": "stack",
+          "children": [
+            {
+              "id": "work-away",
+              "type": "column",
+              "children": [
+                {
+                  "id": "tabs-row",
+                  "type": "row",
+                  "children": [
+                    {
+                      "id": "tabs",
+                      "type": "block",
+                      "content": {
+                        "mod": "t3u-tabs"
+                      },
+                      "size": {
+                        "weight": 1
+                      },
+                      "window_drag": true
+                    },
+                    {
+                      "id": "tabs-end",
+                      "type": "block",
+                      "content": {
+                        "mod": "t3u-tabs",
+                        "props": {
+                          "part": "end",
+                          "block": "tabs-end"
+                        }
+                      },
+                      "size": {
+                        "px": 32
+                      },
+                      "window_drag": true
+                    },
+                    {
+                      "id": "actions",
+                      "type": "block",
+                      "content": {
+                        "mod": "t3u-actions",
+                        "props": {
+                          "block": "actions",
+                          "details": true
+                        }
+                      },
+                      "size": {
+                        "px": 28
+                      },
+                      "window_drag": true
+                    },
+                    {
+                      "id": "window-end",
+                      "type": "block",
+                      "content": {
+                        "mod": "t3u-tabs",
+                        "props": {
+                          "part": "window",
+                          "block": "window-end"
+                        }
+                      },
+                      "size": {
+                        "px": 0
+                      },
+                      "window_drag": true
+                    },
+                    {
+                      "id": "tabs-end-inset",
+                      "type": "row",
+                      "children": [],
+                      "size": {
+                        "px": 12
+                      },
+                      "window_drag": true
+                    }
+                  ],
+                  "size": {
+                    "px": 40
+                  },
+                  "background": "chrome",
+                  "resizable": false
+                },
+                {
+                  "id": "work-body",
+                  "type": "row",
+                  "children": [
+                    {
+                      "id": "work-main",
+                      "type": "stack",
+                      "children": [
+                        {
+                          "id": "main",
+                          "type": "block",
+                          "content": {
+                            "tab": "active",
+                            "pane": {
+                              "header": {
+                                "content": {
+                                  "mod": "t3u-pane"
+                                },
+                                "reveal": "always",
+                                "height": 28,
+                                "position": "top"
+                              },
+                              "background": "background",
+                              "border": {
+                                "width": 2,
+                                "color": "background"
+                              },
+                              "focus": {
+                                "width": 2,
+                                "color": "background"
+                              },
+                              "radius": 8,
+                              "gap": 8,
+                              "lone": true
+                            }
+                          }
+                        },
+                        {
+                          "id": "home-main",
+                          "type": "block",
+                          "content": {
+                            "tab": "active",
+                            "pane": {
+                              "background": "background",
+                              "border": {
+                                "width": 2,
+                                "color": "background"
+                              },
+                              "focus": {
+                                "width": 2,
+                                "color": "background"
+                              },
+                              "radius": 8,
+                              "gap": 8,
+                              "lone": true
+                            }
+                          }
+                        }
+                      ],
+                      "active": "main"
+                    }
+                  ],
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "gap": 8
+                },
+                {
+                  "id": "work-bottom-inset",
+                  "type": "row",
+                  "children": [
+                    {
+                      "id": "bar-measure",
+                      "type": "block",
+                      "content": {
+                        "mod": "t3u-tabs",
+                        "props": {
+                          "part": "measure"
+                        }
+                      },
+                      "size": {
+                        "weight": 1
+                      }
+                    }
+                  ],
+                  "size": {
+                    "px": 8
+                  }
+                }
+              ]
+            },
+            {
+              "id": "work-home",
+              "type": "column",
+              "children": [
+                {
+                  "id": "home-row",
+                  "type": "block",
+                  "content": {
+                    "mod": "t3u-tabs",
+                    "props": {
+                      "part": "home"
+                    }
+                  },
+                  "size": {
+                    "px": 40
+                  },
+                  "window_drag": true
+                },
+                {
+                  "id": "home-surface",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "background": "background",
+                      "lone": true
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "active": "work-away"
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "content": {
+            "mod": "workspace-status"
+          },
+          "size": {
+            "px": 28
+          },
+          "hidden": true
+        }
+      ],
+      "background": "chrome",
+      "resizable": false
+    },
+    {
+      "id": "panel",
+      "type": "column",
+      "children": [
+        {
+          "id": "panel-head",
+          "type": "block",
+          "content": {
+            "mod": "t3u-chrome",
+            "props": {
+              "part": "panel"
+            }
+          },
+          "size": {
+            "px": 40
+          },
+          "padding": [
+            0,
+            12
+          ],
+          "window_drag": true
+        },
+        {
+          "id": "panel-body",
+          "type": "stack",
+          "children": [
+            {
+              "id": "files",
+              "type": "block",
+              "content": {
+                "mod": "t3u-files"
+              }
+            },
+            {
+              "id": "panel-empty",
+              "type": "block",
+              "content": {
+                "mod": "t3u-chrome",
+                "props": {
+                  "part": "surface-empty"
+                }
+              }
+            },
+            {
+              "id": "changes",
+              "type": "column",
+              "children": [
+                {
+                  "id": "side-nav",
+                  "type": "block",
+                  "content": {
+                    "mod": "side-nav"
+                  },
+                  "size": {
+                    "px": 28
+                  }
+                },
+                {
+                  "id": "changes-stack",
+                  "type": "stack",
+                  "children": [
+                    {
+                      "id": "commit-list",
+                      "type": "block",
+                      "content": {
+                        "mod": "commit-panel",
+                        "props": {
+                          "part": "list"
+                        }
+                      }
+                    },
+                    {
+                      "id": "diff",
+                      "type": "block",
+                      "content": {
+                        "mod": "git-diff"
+                      }
+                    },
+                    {
+                      "id": "editor",
+                      "type": "block",
+                      "content": {
+                        "mod": "file-editor"
+                      }
+                    }
+                  ],
+                  "active": "commit-list",
+                  "size": {
+                    "weight": 1
+                  }
+                },
+                {
+                  "id": "commit-box",
+                  "type": "block",
+                  "content": {
+                    "mod": "commit-panel",
+                    "props": {
+                      "part": "box"
+                    }
+                  },
+                  "size": {
+                    "px": 150
+                  }
+                }
+              ]
+            },
+            {
+              "id": "run",
+              "type": "block",
+              "content": {
+                "mod": "run-panel"
+              }
+            }
+          ],
+          "active": "panel-empty"
+        }
+      ],
+      "size": {
+        "px": 540
+      },
+      "min": 360,
+      "hidden": true,
+      "background": "chrome",
+      "resizable": false
+    }
+  ],
+  "background": "canvas",
+  "terminal_padding": [
+    8,
+    0
+  ],
+  "terminal_opacity": 0,
+  "divider": {
+    "width": 1,
+    "color": "border"
+  },
+  "floating": [
+    {
+      "id": "tabs-keys",
+      "content": {
+        "mod": "t3u-tabs",
+        "props": {
+          "part": "keys"
+        }
+      },
+      "edge": "bottom",
+      "align": "end"
+    }
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    16,
+    12
+  ],
+  "preview": "layouts/herdr-t3u.svg",
+  "terminal_menu": "t3u-menu",
+  "link_handlers": [
+    "editor-links"
+  ]
+}
