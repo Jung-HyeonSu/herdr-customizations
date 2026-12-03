@@ -213,7 +213,7 @@ export default class AgentUsage extends View {
         .children(groups.flatMap((g) => g.members.map((p) => this.compactRow(p, g, t))))
         .when((this.report?.lowCachePanes ?? []).length > 0, (el) => el.child(div().px(14).py(8).text_size(11.5).text_color(t.ansi1)
           .child(lowCacheText(this.report)))))
-      .child(this.footer(t, cx));
+      ;
   }
 
   header(t, count, cx) {
@@ -221,7 +221,11 @@ export default class AgentUsage extends View {
       .child(div().font_semibold().child("Agent Usage"))
       .when(count > 0, (el) => el.child(div().px(5).py(1).rounded(4).border_1().border_color(t.border).text_size(10).text_color(t.muted)
         .child(`${count} ${count === 1 ? "account" : "accounts"}`)))
-      .child(div().flex_1());
+      .child(div().flex_1())
+      .child(div().id("refresh").size(26).flex().items_center().justify_center().rounded(6).cursor_pointer()
+        .hover((st) => st.bg(t.hover)).tooltip("Refresh (r)")
+        .on_click((_e, cx) => this.refresh(cx))
+        .child(svg("icons/refresh-cw.svg").size(14).text_color(this.busy ? t.dim : t.foreground)));
   }
 
   icon(family, t, size = 16) {
@@ -253,12 +257,4 @@ export default class AgentUsage extends View {
       ;
   }
 
-  footer(t, cx) {
-    return h_flex().h(40).flex_none().px(14).gap(8).items_center().border_t(1).border_color(t.border).text_size(11.5).text_color(t.dim)
-      .child(div().flex_1().min_w(0).truncate().child(footerText(this.updatedAt, this.busy, VISIBLE_MS)))
-      .child(h_flex().id("refresh").h(26).px(10).gap(6).items_center().rounded(7).bg(t.raised).text_size(12).text_color(t.foreground)
-        .cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.refresh(cx))
-        .child(div().text_color(this.busy ? t.dim : t.foreground).child("Refresh"))
-        .child(div().font_family(monoFont()).text_size(11).text_color(t.dim).child("r")));
-  }
 }
