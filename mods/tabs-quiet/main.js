@@ -130,7 +130,8 @@ export default class Tabs extends View {
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
     const enabled = shared("workspace.panels") ?? ["files", "changes"];
-    this.syncPanel(space, panel, body, enabled);
+    // Which pages the panel can show (its visibility), not which buttons the bar draws: Files stays a page.
+    this.syncPanel(space, panel, body, [...enabled, "files", "changes", "git", "run", "database"]);
     const panelButton = (id, label, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
       return h_flex().id(`panel-${id}`).h(26).px(8).gap(5).flex_none().items_center().rounded(6)
