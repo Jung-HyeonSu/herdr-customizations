@@ -112,6 +112,14 @@ export default class TokyoSidebar extends View {
     });
   }
 
+  // Branch switcher for a space: opens at the pointer, in the folder its shown terminal works in.
+  switchBranch(s) {
+    const ps = panes(), tabs = new Set(s.tabs.map((tab) => tab.id));
+    const dir = ps.find((p) => tabs.has(p.tab) && p.cwd && p.branch === s.branch)?.cwd || s.folder;
+    if (!dir) return;
+    openOverlay({ mod: "jhs-branch", kind: "popup", width: 300, height: 380, props: { dir, machine: s.machine ?? null, name: s.name } });
+  }
+
   togglePin(id) {
     const pins = pinsOf();
     setShared("tokyo.pinned", pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id]);
@@ -147,7 +155,12 @@ export default class TokyoSidebar extends View {
       .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
       .child(worktree ? svg(icon("branch")).size(13).flex_none().text_color(t.dim) : avatar)
       .child(div().flex_none().max_w(140).truncate().text_size(13).text_color(t.foreground).tooltip(s.name).child(worktree ? (s.branch ?? s.name) : s.name))
-      .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(worktree ? "" : (s.branch ?? "")))
+      .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim)
+        .when(Boolean(s.branch) && !worktree, (e) => e.id(`branch-of-${s.id}`).cursor_pointer().hover((h) => h.text_color(t.foreground))
+          .tooltip("Switch branch")
+          .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+          .on_click((_e, cx) => { cx.stop_propagation(); this.switchBranch(s); }))
+        .child(worktree ? "" : (s.branch ?? "")))
       .when(Boolean(s.machine), (e) => e.child(div().flex_none().text_size(10).text_color(t.dim).child(s.machine)))
       .when(Boolean(pr && pr.branch === s.branch), (e) => e.child(prBadge(t, pr)))
       .when(pinned && position > 0 && position < 10, (e) => e.child(keycap(t, `ctrl ${position}`).tooltip(`Press ctrl-${position} to show this space`)))
