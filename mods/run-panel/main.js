@@ -9,6 +9,9 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { exec, spaces, theme } from "herdr";
 
 const LOG_LINES = 400;
+// The Spring profile a configuration starts with: `spring.profiles.active=<profiles>` in its command.
+const PROFILE_RE = /(spring\.profiles\.active=)([^\s'"]+)/;
+const profileOf = (c) => c.profile ?? c.command?.match(PROFILE_RE)?.[2] ?? null;
 const CONFIG_FILE = "$HOME/.config/herdr-app/run-configs.json";
 
 // herdr-core's commands, and shell commands, through a login shell (the PATH of the user's tools).
@@ -119,12 +122,16 @@ export default class RunPanel extends View {
   }
 
   // "+ Add": a form for a new configuration, saved to run-configs.json (IntelliJ's Add configuration).
-  openForm(cx) {
+  // cfg: the configuration to edit (its form is filled in); none: a new one.
+  openForm(cx, cfg = null) {
+    const v = (x) => InputState.new({ value: x ?? "" });
     this.form = {
-      name: InputState.new({ value: "", placeholder: "e.g. frontend-dev" }),
-      cwd: InputState.new({ value: "", placeholder: "e.g. ~/projects/my-frontend" }),
-      command: InputState.new({ value: "", placeholder: "e.g. pnpm run dev" }),
-      debug: InputState.new({ value: "", placeholder: "optional, e.g. NODE_OPTIONS=--inspect pnpm run dev" }),
+      editing: cfg?.name ?? null,
+      name: InputState.new({ value: cfg?.name ?? "", placeholder: "e.g. frontend-dev" }),
+      cwd: InputState.new({ value: cfg?.cwd ?? "", placeholder: "e.g. ~/projects/my-frontend" }),
+      command: v(cfg?.command),
+      debug: InputState.new({ value: cfg?.debug ?? "", placeholder: "optional, e.g. NODE_OPTIONS=--inspect pnpm run dev" }),
+      profile: InputState.new({ value: (cfg && profileOf(cfg)) ?? "", placeholder: "optional, e.g. local-hynix,oracledb" }),
     };
     this.formError = null;
     cx.notify();
@@ -136,11 +143,23 @@ export default class RunPanel extends View {
     const f = this.form;
     if (!f) return;
     const v = (k) => f[k].value().trim();
-    const name = v("name"), cwd = v("cwd"), command = v("command"), debug = v("debug");
+    const name = v("name"), cwd = v("cwd"), debug = v("debug"), profile = v("profile");
+    let command = v("command");
     if (this.configError) { this.formError = "run-configs.json is not valid JSON; fix it first."; return cx.notify(); }
     if (!name || !cwd || !command) { this.formError = "Name, folder and command are needed."; return cx.notify(); }
-    if (this.configs.some((c) => c.name === name)) { this.formError = `A configuration named "${name}" already exists.`; return cx.notify(); }
-    const next = [...this.configs, { name, cwd, command, ...(debug ? { debug } : {}) }];
+    if (this.configs.some((c) => c.name === name && c.name !== f.editing)) { this.formError = `A configuration named "${name}" already exists.`; return cx.notify(); }
+    // A new profile rewrites `spring.profiles.active=` in the command and the debug command, so the run uses it.
+    let debugCmd = debug;
+    const hasProfile = PROFILE_RE.test(command);
+    if (profile && hasProfile && profile !== command.match(PROFILE_RE)[2]) {
+      command = command.replace(PROFILE_RE, `$1${profile}`);
+      if (debugCmd) debugCmd = debugCmd.replace(PROFILE_RE, `$1${profile}`);
+    }
+    const entry = { name, cwd, command, ...(debugCmd ? { debug: debugCmd } : {}),
+      ...(profile && !PROFILE_RE.test(command) ? { profile } : {}) };
+    const next = f.editing
+      ? this.configs.map((c) => (c.name === f.editing ? entry : c))
+      : [...this.configs, entry];
     const r = await sh(`mkdir -p "$HOME/.config/herdr-app" && printf '%s\\n' "$1" > "${CONFIG_FILE}"`, [JSON.stringify(next, null, 2)]);
     if (!r || r.code !== 0) { this.formError = "Could not write run-configs.json."; return cx.notify(); }
     this.configs = next;
@@ -156,15 +175,16 @@ export default class RunPanel extends View {
       Input.new(f[key]).h(24).px(6).rounded(5).border_1().border_color(t.border).bg(t.background).text_size(12),
     ]);
     return v_flex().px(10).py(8).gap(6).border_b_1().border_color(t.border).children([
-      div().font_semibold().child("New configuration"),
+      div().font_semibold().child(f.editing ? `Edit ${f.editing}` : "New configuration"),
       field("Name", "name"),
       field("Folder", "cwd"),
       field("Command", "command"),
       field("Debug command (optional)", "debug"),
+      field("Profile (optional)", "profile"),
       this.formError ? div().text_size(11).text_color(t.blocked).child(this.formError) : null,
       h_flex().gap(6).children([
         div().id("run-form-save").px(8).py(3).rounded(4).text_color(t.accent).hover((s) => s.bg(t.hover))
-          .on_click((_e, cx) => this.saveForm(cx)).child("Save"),
+          .on_click((_e, cx) => this.saveForm(cx)).child(f.editing ? "Save changes" : "Save"),
         div().id("run-form-cancel").px(8).py(3).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover))
           .on_click((_e, cx) => this.closeForm(cx)).child("Cancel"),
       ]),
@@ -191,10 +211,16 @@ export default class RunPanel extends View {
         return v_flex().id(`cfg-${i}`).children([
           h_flex().px(10).py(6).gap(6).items_center().bg(on ? t.selected : t.background).children([
             div().w(6).h(6).rounded(3).bg(live ? t.accent : t.dim),
-            div().flex_1().min_w(0).truncate().child(c.name),
+            div().flex_none().max_w(160).truncate().child(c.name),
+            profileOf(c)
+              ? div().flex_none().max_w(140).truncate().px(5).rounded(4).border_1().border_color(t.border).text_size(10.5).text_color(t.muted).child(profileOf(c))
+              : null,
+            div().flex_1(),
             live
               ? div().text_size(11).text_color(t.accent).child(mode === "debug" ? "debugging" : "running")
               : null,
+            div().id(`cfg-edit-${i}`).px(6).py(2).rounded(4).text_color(t.dim).hover((s) => s.bg(t.hover).text_color(t.foreground))
+              .on_click((_e, cx) => this.openForm(cx, c)).child("✎ Edit"),
             live
               ? div().id(`cfg-stop-${i}`).px(6).py(2).rounded(4).text_color(t.blocked).hover((s) => s.bg(t.hover))
                   .on_click((_e, cx) => this.stop(live.address, cx)).child("■ Stop")
