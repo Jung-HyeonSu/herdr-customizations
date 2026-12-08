@@ -115,7 +115,6 @@ export default class CommitPanel extends View {
     cx.timer.every(4000, (cx) => this.resolveAndRefresh(cx));
   }
 
-  // The repository: the focused terminal's folder. A press in this panel keeps the last one.
   // The folders of the terminals in the named space, from herdr-core's list ("where" is "<space> / <tab>").
   // Herdr's own space folder can be wrong, the terminals' folders are where the work really runs.
   async spaceTerminalFolders(spaceName) {
@@ -131,26 +130,34 @@ export default class CommitPanel extends View {
     }
   }
 
+  // The changes shown are always the active space's: only its tabs' terminals are candidates, so a
+  // terminal focused in another space (or a tab followed before a space switch) never picks the repository.
   async resolveRoot() {
+    const space = spaces().find((s) => s.active) ?? null;
+    const spaceTabs = new Set((space?.tabs ?? []).map((t) => t.id));
+    const inSpace = (tab) => !!tab && spaceTabs.has(tab);
     const f = focused();
-    const focusedPane = f?.pane ? panes().find((p) => p.pane === f.pane) : null;
-    // The tab the panel follows: the focused terminal's, else the last one it followed (its own
-    // focus is the panel, which has no tab of its own).
-    const tab = focusedPane?.tab ?? f?.tab ?? this.tab ?? spaces().find((s) => s.active)?.tabs?.find((t) => t.active)?.id ?? null;
-    if (tab) this.tab = tab;
-    // Candidates: the focused terminal first, then the tab's other terminals, then the space's folder.
-    // A terminal that isn't in a repository (a shell in ~) is skipped, not an error.
-    // The changes shown are the current space's. Its terminals' folders come first: the space's own folder
-    // can be wrong (herdr listed another space's folder for it), so it is only the last resort.
-    const space = spaces().find((s) => s.active);
-    const tabFolders = panes().filter((p) => p.tab === tab && p.cwd && !p.mod).map((p) => p.cwd);
+    const focusedPane = f?.pane ? panes().find((p) => p.pane === f.pane && inSpace(p.tab)) : null;
+    // The tab the panel follows: the focused terminal's when it is in this space, else the space's shown tab,
+    // else the last one it followed in this space (the panel's own focus has no tab of its own).
+    const tab = focusedPane?.tab ?? (inSpace(f?.tab) ? f.tab : null) ?? space?.tabs?.find((t) => t.active)?.id
+      ?? (inSpace(this.tab) ? this.tab : null);
+    this.tab = tab ?? null;
+    // Candidates, all in this space: the focused terminal, the tab's other terminals, the space's other tabs'
+    // terminals, the terminals herdr-core lists under the space's name, then the space's folder (last: herdr
+    // can list another space's folder for it). A terminal that isn't in a repository (a shell in ~) is skipped.
+    const terminalsIn = (pred) => panes().filter((p) => pred(p.tab) && p.cwd && !p.mod).map((p) => p.cwd);
+    const tabFolders = terminalsIn((t) => t === tab);
+    const otherTabFolders = terminalsIn((t) => t !== tab && inSpace(t));
     const spaceFolders = await this.spaceTerminalFolders(space?.name);
-    const folders = [...new Set([...spaceFolders, ...tabFolders, focusedPane?.cwd, space?.folder].filter(Boolean))];
+    const folders = [...new Set([focusedPane?.cwd, ...tabFolders, ...otherTabFolders, ...spaceFolders, space?.folder].filter(Boolean))];
     for (const cwd of folders) {
       const top = await exec("git", [...READ, "rev-parse", "--show-toplevel"], { cwd }).catch(() => null);
       if (top?.code === 0) { this.root = top.stdout.trim(); this.error = null; return; }
     }
-    if (!this.root) this.error = "Open a terminal in a Git repository";
+    // No repository in this space: show none, never the previous space's.
+    this.root = null;
+    this.error = "Open a terminal in a Git repository";
   }
 
   async resolveAndRefresh(cx) {
