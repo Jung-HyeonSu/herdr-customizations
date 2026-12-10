@@ -22,6 +22,7 @@ import {
 const VISIBLE_MS = 15000;
 const HIDDEN_EVERY = 4; // ticks: 60 s while hidden
 const WATCH_DEBOUNCE_MS = 3000;
+const BUSY_TIMEOUT_MS = 20000; // a collect stuck longer than this is abandoned
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -32,9 +33,14 @@ function find(node, id) {
   return null;
 }
 
+// In layouts that stack this panel inside "panel-body" it counts as shown only
+// while its tab is active; anywhere else (e.g. a sidebar block) it is always on screen.
 function shown() {
-  const root = layout(), panel = find(root, "panel"), body = find(root, "panel-body");
-  return Boolean(panel && !panel.hidden && body?.active === "usage");
+  const root = layout(), body = find(root, "panel-body");
+  const tab = find(body, "usage");
+  if (!tab) return true;
+  const panel = find(root, "panel");
+  return Boolean(!panel?.hidden && body?.active === "usage");
 }
 
 function parentDir(file) {
@@ -45,11 +51,32 @@ function parentDir(file) {
 const monoFont = () => settings().font_family ?? "JetBrains Mono";
 
 
+// usagebar reads Claude's limits from the statusLine cache, which sometimes lacks
+// the 5h window (before a session's first reply, or after the window has expired).
+// Carry the previous window over: still running -> as is; expired -> a fresh 100% window.
+function keepWindows(prev, next) {
+  if (!prev) return next;
+  const now = Date.now();
+  for (const p of next.providers ?? []) {
+    const old = (prev.providers ?? []).find((q) => q.providerId === p.providerId);
+    if (!old || p.status === "needs-login") continue;
+    for (const w of old.windows ?? []) {
+      if (p.windows.some((x) => x.tag === w.tag)) continue;
+      if (!w.resetsAt || w.resetsAt * 1000 > now) p.windows.push(w);
+      else if (!w.expired) p.windows.push({ ...w, usedPercentage: 0, remainingPercent: 100, displayPercent: 100, barFill: 1, band: "high", resetsAt: null, runOut: null, expired: true });
+      else p.windows.push(w);
+    }
+    p.windows.sort((a, b) => a.windowMinutes - b.windowMinutes);
+  }
+  return next;
+}
+
 // Hover text for a usage bar: when its window resets (local time), and how long that is.
 const pad = (n) => String(n).padStart(2, "0");
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 // Hover text for a usage bar: when its window resets (local time), and how long that is from now.
 function resetText(w) {
+  if (w.expired) return "창이 초기화됨 · 다음 사용 때 새로 시작";
   if (!w.resetsAt) return "초기화 시간 정보 없음";
   const d = new Date(w.resetsAt * 1000);
   const when = `${d.getMonth() + 1}/${d.getDate()}(${DAYS[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -91,9 +118,12 @@ export default class AgentUsage extends View {
   // A filter change invalidates a collect. A slow same-selection refresh still
   // publishes, then the single queued rerun runs from finally.
   refresh(cx) {
+    if (this.busy && Date.now() - this.busySince > BUSY_TIMEOUT_MS) {
+      this.generation += 1; this.busy = false; // abandon the hung collect
+    }
     const token = this.generation;
     if (this.busy) { this.rerun = true; return; }
-    this.busy = true; this.rerun = false;
+    this.busy = true; this.busySince = Date.now(); this.rerun = false;
     const wantAll = this.all;
     const panesArg = JSON.stringify(openPanes(agents(), panes()));
     cx.spawn(async (cx) => {
@@ -104,14 +134,14 @@ export default class AgentUsage extends View {
         const report = JSON.parse(r.stdout);
         if (report.version !== 1) throw new Error(`unsupported usagebar report version ${report.version}`);
         if (stale()) return;
-        this.report = report; this.error = null; this.updatedAt = Date.now();
+        this.report = keepWindows(this.report, report); this.error = null; this.updatedAt = Date.now();
         this.watch(report, cx);
       } catch (e) {
         if (stale()) return;
         this.error = errorText(e?.message ?? e, this.paths.binary, home());
       } finally {
-        this.busy = false;
-        if (this.rerun) this.refresh(cx);
+        if (token === this.generation) this.busy = false;
+        if (this.rerun && !this.busy) this.refresh(cx);
         else this.pumpWatch(cx);
         cx.notify();
       }

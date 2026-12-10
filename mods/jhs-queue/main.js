@@ -158,7 +158,8 @@ export default class AgentQueue extends View {
   // `tokyo.alerts`. Agents stuck for 20 minutes get a toast from here.
   announce(list, stuck, cx) {
     const now = Date.now();
-    const waiting = list.filter((a) => a.status === "blocked").length;
+    // Dock badge: agents that need you (blocked) or finished while you were away (done; idle once you look).
+    const waiting = list.filter((a) => a.status === "blocked" || a.status === "done").length;
     if (waiting !== this.badge) { this.badge = waiting; setBadge(waiting ? String(waiting) : null); }
 
     const alerts = {};

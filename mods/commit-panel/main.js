@@ -208,6 +208,28 @@ export default class CommitPanel extends View {
     });
   }
 
+  // git fetch --all / git pull on the repository shown; never waits for credentials, reports the outcome.
+  sync(cx, kind, args) {
+    if (this.syncing || this.busy || !this.root) return;
+    const root = this.root, name = root.split("/").pop(), label = kind === "fetch" ? "git fetch --all" : "git pull";
+    this.syncing = kind;
+    cx.spawn(async (cx) => {
+      try {
+        const r = await exec("env", ["GIT_TERMINAL_PROMPT=0", "git", ...args], { cwd: root });
+        const out = ((r.stderr || "") + (r.stdout || "")).trim().split("\n").slice(-6).join("\n");
+        if (r.code === 0) notify({ title: `${label} 완료 · ${name}`, body: out || undefined, level: "info" });
+        else notify({ title: `${label} 실패 · ${name}`, body: out || `exit ${r.code}`, level: "error" });
+      } catch (e) {
+        notify({ title: `${label} 실패 · ${name}`, body: String(e?.message ?? e), level: "error" });
+      } finally {
+        this.syncing = null;
+        await this.refresh();
+        cx.notify();
+      }
+    });
+    cx.notify();
+  }
+
   // Include a file in the next commit (git add), or take it out (git reset keeps its worktree changes).
   setStaged(paths, on, cx) {
     this.act(cx, () => on ? git(this.root, ["add", "--", ...paths]) : git(this.root, ["reset", "-q", "--", ...paths]));
@@ -369,7 +391,7 @@ export default class CommitPanel extends View {
   // The toolbar's buttons: refresh, rollback, shelve, the diff preview, expand and collapse.
   toolbar(t, cx) {
     const sel = this.files.some((f) => this.selected.has(f.path));
-    const button = (id, glyph, title, on, enabled = true) => div().id(`tb-${id}`).w(26).h(24).rounded(5)
+    const button = (id, glyph, title, on, enabled = true, width = 26) => div().id(`tb-${id}`).w(width).h(24).rounded(5)
       .flex().items_center().justify_center()
       .text_color(enabled ? (on ? t.accent : t.foreground) : t.dim)
       .bg(on ? t.selected : t.background)
@@ -382,11 +404,16 @@ export default class CommitPanel extends View {
       button("preview", "◉", null, this.preview),
       button("expand", "⌄", null, false),
       button("collapse", "⌃", null, false),
+      div().flex_1(),
+      button("fetch", null, this.syncing === "fetch" ? "Fetch…" : "Fetch", false, !this.syncing && Boolean(this.root), 52),
+      button("pull", null, this.syncing === "pull" ? "Pull…" : "Pull", false, !this.syncing && Boolean(this.root), 44),
     ]);
   }
 
   toolbarAction(id, cx) {
     if (id === "refresh") this.act(cx, async () => ({ code: 0 }));
+    else if (id === "fetch") this.sync(cx, "fetch", ["fetch", "--all", "--prune"]);
+    else if (id === "pull") this.sync(cx, "pull", ["pull"]);
     else if (id === "rollback") this.rollback(cx);
     else if (id === "shelve") this.shelve(cx);
     else if (id === "preview") this.preview = !this.preview;

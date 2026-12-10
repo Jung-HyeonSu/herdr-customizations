@@ -77,7 +77,7 @@ const WORDS = 6000000;
 const COLOR_CHARS = 18000;
 // Uncommitted files are read again when the folder changes, at most this often, and on a
 // timer on another machine, whose folder can't be watched.
-const TICK = 2000, THERE_EVERY = 8000;
+const TICK = 2000, THERE_EVERY = 8000, HERE_EVERY = 6000;
 const VIEWED_MOST = 800;
 
 const base = (path) => path.slice(path.lastIndexOf("/") + 1);
@@ -104,6 +104,7 @@ export default class GitDiff extends View {
     }
     // Placed as a block (the Changes side panel) there are no props: the tab on screen is used.
     this.tab = p.tab ?? spaces().find((s) => s.active)?.tabs?.find((t) => t.active)?.id ?? null;
+    this.tabFixed = Boolean(p.tab); // a block in a layout is on screen whatever tab is active
     this.pending = {};
     this.handle = cx.focus_handle();
     this.scroll = VirtualListScrollHandle.new();
@@ -138,6 +139,7 @@ export default class GitDiff extends View {
 
   // Whether this pane's tab is the one on screen.
   shown() {
+    if (!this.tabFixed) return true;
     return spaces().some((s) => s.active && s.tabs.some((t) => t.active && t.id === this.tab));
   }
 
@@ -190,7 +192,8 @@ export default class GitDiff extends View {
     // A reading that took long is not started again at once: in a big repository an agent at
     // work changes files all the time, and the readings would run back to back.
     if (Date.now() - (this.listedAt ?? 0) < (this.cost ?? 0) * 4) return;
-    if (this.stale || (this.req.on && Date.now() - (this.listedAt ?? 0) > THERE_EVERY)) { this.stale = false; this.lists(cx); }
+    // A watch can miss a new file (or never fire), so a local folder is also read on a slow poll.
+    if (this.stale || Date.now() - (this.listedAt ?? 0) > (this.req.on ? THERE_EVERY : HERE_EVERY)) { this.stale = false; this.lists(cx); }
   }
 
   // The files of what is shown, in one list or two.
@@ -267,7 +270,10 @@ export default class GitDiff extends View {
     this.prune();
     // The file asked for, else the one shown, else the first.
     const all = this.all(), want = this.want;
-    this.want = null;
+    // A file asked for that is not listed yet (created a moment ago) stays wanted for the next read.
+    if (!want?.path || all.some((f) => f.path === want.path)) this.want = null;
+    else if (!this.wantTries || this.wantTries < 3) { this.wantTries = (this.wantTries ?? 0) + 1; this.stale = true; }
+    else { this.want = null; this.wantTries = 0; }
     const found = (w) => (w?.path ? all.find((f) => f.path === w.path && (!w.group || f.group === w.group)) ?? all.find((f) => f.path === w.path) : null);
     const next = found(want) ?? found(this.cur) ?? all[0] ?? null;
     if (!next) { this.cur = null; this.doc = null; return; }
