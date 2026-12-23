@@ -49,11 +49,10 @@ async function load(p) {
   const current = localRows.find((b) => b.current)?.name;
   const recentLocal = checkedOut.filter((n) => localNames.has(n) && n !== current).slice(0, RECENT);
 
-  // Remote rows without a local copy; the first five (by last commit) are the recent ones.
+  // Every remote branch, as IntelliJ lists them; the first five (by last commit) are the recent ones.
   const remoteRows = (remote.stdout || "").split("\n").filter(Boolean)
     .filter((ref) => !ref.endsWith("/HEAD") && ref.includes("/"))
-    .map((ref) => ({ name: ref, local: ref.slice(ref.indexOf("/") + 1), current: false, remote: true }))
-    .filter((b) => !localNames.has(b.local));
+    .map((ref) => ({ name: ref, local: ref.slice(ref.indexOf("/") + 1), current: false, remote: true, tracked: localNames.has(ref.slice(ref.indexOf("/") + 1)) }));
 
   // Checkouts of this repo, the main one first: a branch can be checked out in only one of them.
   const worktrees = (trees.stdout || "").split(/\n\n+/).map((block) => {
@@ -65,6 +64,12 @@ async function load(p) {
   }).filter(Boolean);
   const here = (top.stdout || "").trim();
   for (const b of localRows) b.elsewhere = worktrees.find((w) => w.branch === b.name && w.path !== here)?.path ?? null;
+  // A remote branch with a local copy shares its state.
+  for (const b of remoteRows) {
+    const local = localRows.find((l) => l.name === b.local);
+    b.behind = local?.behind ?? 0;
+    b.elsewhere = local?.elsewhere ?? null;
+  }
 
   // Other agents in this same checkout. Shells and servers don't count: they just follow a switch.
   const busy = panes().filter((x) => x.pane !== p.pane && x.terminal && x.cwd && x.program?.agent);
@@ -84,6 +89,22 @@ async function checkout(p, b) {
 
 function slug(branch) {
   return branch.replace(/[^\p{L}\p{M}\p{N}._-]+/gu, "-").replace(/^-+|-+$/g, "") || `branch-${Date.now()}`;
+}
+
+// Picking origin/x when x exists locally means "x at its latest": bring the local branch forward
+// first. Only when nothing is lost and no folder changes under anyone (not checked out anywhere).
+async function latest(p, data, b) {
+  if (!b.remote || !b.tracked) return b;
+  const local = data.local.find((l) => l.name === b.local);
+  if (!local.behind) return local;
+  const keep = (why) => notify({ title: `${b.local}은 원격보다 ${local.behind}커밋 뒤입니다`, body: `${why} 최신이 필요하면 +새 세션에서 새 브랜치 이름을 넣으세요.`, level: "info" });
+  if (local.current || local.elsewhere) {
+    keep("체크아웃돼 있어 그대로 둡니다.");
+    return local;
+  }
+  const r = await git(p, ["fetch", ".", `refs/remotes/${b.name}:refs/heads/${b.local}`]);
+  if (r.code !== 0) keep("로컬 커밋이 따로 있어 그대로 둡니다.");
+  return local;
 }
 
 // A new session in `path`, running the same agent (a shell beside a shell), right of this pane.
@@ -228,7 +249,8 @@ export default class BranchPopup extends View {
     if (this.busy || !this.from) return;
     const from = this.from, name = this.name.value().trim();
     this.start(cx, "워크트리를 만드는 중…", "워크트리를 만들지 못했습니다", async () => {
-      const path = await addWorktree(this.p, this.data, from, name);
+      // A new name starts at the picked ref itself; without one, the branch is checked out.
+      const path = await addWorktree(this.p, this.data, name ? from : await latest(this.p, this.data, from), name);
       return () => openPane(this.p, path);
     });
   }
@@ -250,7 +272,8 @@ export default class BranchPopup extends View {
     }
     this.start(cx, "브랜치를 바꾸는 중…", "브랜치를 바꾸지 못했습니다", async () => {
       assertFree(this.p);
-      await checkout(this.p, item);
+      const target = await latest(this.p, this.data, item);
+      if (!target.current) await checkout(this.p, target);
       return () => {
         setShared("jhs.branch.rev", Date.now());
         notify({ title: `Switched to ${item.local}`, body: this.p.name ?? "", level: "info" });
