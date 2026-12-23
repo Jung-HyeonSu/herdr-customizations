@@ -156,7 +156,7 @@
                     "pane": {
                       "header": {
                         "content": {
-                          "mod": "pane"
+                          "mod": "jhs-pane"
                         },
                         "reveal": "always",
                         "height": 30,
